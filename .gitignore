@@ -4,3 +4,8 @@ __pycache__/
 data/raw/
 *.pt
 .ipynb_checkpoints/
+
+# Large binary model artifacts (keep only metrics/metadata JSON and README under models/)
+*.safetensors
+models/*/tokenizer.json
+*.zip

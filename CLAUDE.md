@@ -1,0 +1,177 @@
+# CLAUDE.md
+
+Guidance for Claude Code working in this repository.
+
+## Language
+
+All project text is written in English: code comments, docstrings, README, REPORT, docs, commit messages, and this file. Russian is used only in conversation with the user.
+
+## Goal
+
+A bilingual (en/ru) Text-to-Logic Causal Engine:
+
+causal relation extraction -> graph -> logical inference with polarity -> Graph-RAG -> NLI verification of the answer.
+
+Kazakh is a zero-shot experiment only. No Kazakh training or evaluation data exists or should be created by treating it as a supported language.
+
+### Current status
+
+Implemented:
+- English extraction: hand-written spaCy rules, a BiLSTM span tagger, and a hybrid mode.
+- Directed graph (NetworkX) with path search and template answers that cite source sentences.
+- Polarity, negation and hedging (`src/polarity.py`, `src/inference.py`): edges carry `polarity`/`negated`/`hedged`, and `infer` combines them into a signed, confidence-weighted answer across a chain (see "Known limitations" for what this does not cover, e.g. `generate.answer` still ignores negation/hedging when wording the answer).
+- Sentence-level classifiers (MLP and BiLSTM) for "is this sentence causal?".
+- Evaluation scripts and a report (REPORT.md).
+
+Not implemented yet:
+- Graph-RAG retrieval over the graph for answering.
+- NLI verification of generated answers (a lexical-only offline backend exists for lightweight answer checks, see `src/nli.py`; no model-based NLI).
+- Kazakh support (zero-shot experiment only). Russian is partly done: marker-based extraction only (see `src/languages/russian.py`), no Russian answer templates, no Russian tagger/hybrid modes.
+
+## Project structure
+
+### Extraction rules
+- `src/preprocess.py`: loads the spaCy pipeline (`en_core_web_sm`, overridable with `CAUSAL_ENGINE_SPACY_MODEL`).
+- `src/extract.py`: rule-based extraction. `verb_relations` matches dependency patterns around `CAUSE_VERBS` (cause, lead, trigger, result, contribute, drive, produce, ..., plus `give rise to`); `clause_relations` matches connectives (`because of`, `due to`, `owing to`, `as a result of`, fronted `thanks to`, `so`, `therefore`, ...); `cross_sentence_relations` links adjacent sentences joined by `As a result,` / `Consequently,` / `Therefore,`; `phrase` normalizes spans to lemma strings. New patterns must stay conservative: prefer a missed pair to a false one, and add guards (negation, person subjects, infinitive `due to`, spatial `lead to`).
+- `src/extractors.py`: the three extraction modes `rules`, `model` (alias `tagger`), and `hybrid` (rules first, tagger only for sentences where rules find nothing). `extract_relations_full` returns `Relation` objects with edge attributes; `extract_triples` / `extract_pairs` (used by evaluation) return `(cause, effect, sentence)` triples / pairs and drop denied relations.
+
+### BiLSTM span tagger
+- `src/spans.py`: BIO tags `O, B-C, I-C, B-E, I-E`; regex tokenizer; `make_tags` (align verbatim spans) and `decode`.
+- `src/tagger.py`: `CausalTagger` = embedding -> BiLSTM -> custom multi-head self-attention (no `nn.MultiheadAttention`) -> linear.
+- Attention is optional: `CausalTagger(attention=...)`, `train_tagger --attention/--no-attention` (default on; old checkpoints without the key load with attention). `forward(..., return_attention=True)` returns (heads, t, t) weights; `scripts/plot_attention.py` saves heatmaps; `tests/test_attention.py` covers shapes, padding mask, rows summing to 1. The with/without comparison is in `results/attention/attention_vs_noattention.json`.
+- `src/train_tagger.py`: training on synthetic data. Deterministic hash split 80/10/10 (`split_of`); epoch selection on dev only; never reads `gold.json`.
+
+### MLP / BiLSTM sentence classifiers
+- `src/classifier.py`: `CausalClassifier` (masked mean of learned embeddings -> MLP) and `BiLSTMClassifier`. Trained on synthetic data by default, or on SemEval with `--semeval` (and `--bilstm` for the BiLSTM variant). These output a binary causal / not-causal decision and do not produce cause/effect pairs, so they do not feed the graph.
+
+### Graph, reasoning, answers, CLI
+- `src/graph.py`: `CausalGraph` wraps a `networkx.DiGraph`. Each edge keeps all supporting source sentences and the attributes `polarity` (+1 / -1 / 0 unknown), `negated`, `hedged` and `negated_sources`; merge rules for repeated (cause, effect) are in `add_relation` (an assertion wins over a denial, `hedged` needs every source hedged, conflicting polarities become 0). `to_dict` / `from_dict` / `save` / `load` write a versioned JSON (`format: causal-graph`, `version: 2`); older files without the new fields load with defaults. `find_node` tries an exact match, then a unique token-subset match.
+- `src/reasoning.py`: `find_chains` enumerates simple paths between two nodes, shortest first, with per-edge evidence. Negated edges are skipped unless `include_negated=True`.
+- `src/polarity.py`: `analyze(cause_toks, effect_toks)` computes polarity (product of increase/decrease cues in the linking words and the effect phrase; cues in the cause phrase are ignored), `negated` and `hedged`. Scope rules are in the module docstring.
+- `src/inference.py`: `infer(graph, source, target, config)` returns an `InferenceResult` (sign `+`/`-`/`unknown`/`conflict`/`none`, confidence, best path, per-edge evidence, all chains, counter-evidence, warnings). Chain sign is the product of edge polarities (unknown if any is 0); confidence is the product of edge confidences (1.0, or `hedge_weight` 0.6 if hedged) times `decay` (0.9) ** (edges - 1); chains are limited to `max_length` 4 edges. Denied edges are excluded and returned as counter-evidence; opposite known signs and cycles between source and target produce warnings. The weights are heuristic config values, not calibrated. CLI: `--max-length`, `--hedge-weight`, `--decay`, `--config`, `--json`; `pipeline.run_inference` is the API.
+- `src/lexicon.py` and `src/lexicons/en.json`: the cue word lists (increase, decrease, particles, negation, hedge). To add a language, add `src/lexicons/<lang>.json` with the same keys.
+- `src/generate.py`: template answer for the shortest chain, with numbered evidence sentences.
+- `src/nli.py`: lexical-only, offline NLI backend (`verify`, `verify_chain`) that sanity-checks a generated claim against its cited evidence by content-word overlap plus a negation-cue mismatch check; not a trained NLI model and not wired into the CLI/pipeline yet.
+- `src/entity_resolution.py`: node merging. `normalize` (lemmas, edge stop words stripped, direction/negation stop words kept; Russian is a stub adapter without lemmatization), exact merge, then cosine similarity of `paraphrase-multilingual-MiniLM-L12-v2` embeddings (disk cache in `data/raw/entity_embeddings.npz`) with complete-linkage merging above `high`, `uncertain` between `low` and `high`. Pairs whose direction cues (increase vs decrease, from the lexicon) or negation differ are never merged or marked uncertain; the guard is inactive for Russian (no lexicon). Thresholds come from `data/entity_thresholds.json`.
+- `src/pipeline.py`: `build_graph(..., resolve="none"|"exact"|"full")` (default `exact`; `full` loads the embedding model) merges nodes and stores `aliases` and MAYBE_SAME_AS `uncertain` links on the graph (not part of path search; saved as optional keys of format version 2). It also keeps denied relations as negated edges, `question_entities` (first two noun chunks of the question), `run`, and the CLI.
+
+### Language adapters
+- `src/languages/`: `base.LanguageAdapter` (tokenize, lemmatize, parse, causal_markers, polarity_lexicon, normalize, plus extract_relations and noun_phrases needed by the pipeline). `EnglishAdapter` wraps the existing English modules unchanged (they stay where they are because tests import them). `RussianAdapter` uses `ru_core_news_sm` with marker rules (приводить к, вызывать, a guarded list of influence verbs (снизить, ускорить, повредить, ...; non-person subject, no own-object) and clause verbs (вынудить, помочь, ...),  обусловлен, является причиной, из-за, вследствие, в результате, благодаря, поэтому, следовательно); `use_parser=False` is the marker-only fallback (no parser/NER, punctuation sentencizer). Russian lemmas fall back to pymorphy3 when the spaCy lemmatizer leaves an oblique noun unchanged.
+- `src/languages/detect.py`: `detect_language` by script (Cyrillic -> ru, Latin -> en, Kazakh/Ukrainian letters or other scripts -> `UnsupportedLanguageError`). Latin-script languages other than English are not distinguished.
+- `src/lexicons/ru.json`: Russian cue lists. `pipeline` takes `lang` (default: detect) and `use_parser`; CLI `--lang`, `--no-parser`. Only the `rules` extractor exists for Russian.
+- `entity_resolution.py` keeps its own Russian stub (a test pins it); it is not wired to `RussianAdapter`.
+
+### Evaluation
+- `eval/evaluate_extraction.py`: standalone scorer (also reads `.jsonl` gold such as `data/test/ru_test.jsonl`; `--use-adapters [--no-parser]` runs the Russian adapter and lemmatizes non-English gold phrases with it; results `results/ru_rules_parser.json`, `results/ru_rules_marker_only.json`). Input: predicted (cause, effect) pairs and a gold file (optional `lang` field, default `en`). Two criteria: `strict` (identical normalized tokens) and `overlap` (shared tokens / longer phrase >= 0.5 on both cause and effect; formula in the module docstring). Outputs P/R/F1 per criterion and per language, plus sentence-level scores; MLP/BiLSTM classifiers emit no pairs, so their pair-level metrics are `null`. Results go to `results/*.json`; the current baseline on `gold_test.json` is `results/baseline.json`.
+- `src/evaluate.py`: relation-level micro P/R/F1 on `gold.json` (full set, seed-17 20% slice, `verbs only` ablation); `--table`, `--semeval`, `--gold-test` for sentence-level comparisons of rules, MLP, and BiLSTM.
+
+### Scripts and other files
+- `scripts/tune_entity_thresholds.py`: tunes `high` (max merge F1) and `low` on `data/entity_pairs.jsonl` (49 hand-written pairs, LLM-drafted labels, in-sample); `--write` stores `data/entity_thresholds.json`.
+- `scripts/make_template_data.py`: writes `data/processed/synthetic.jsonl`.
+- `scripts/load_semeval.py`: downloads SemEval-2010 Task 8 via `datasets` and writes binary JSONL.
+- `scripts/generate_data.py`: the only module that calls the Anthropic API (data generation, not inference). Supports `--dry-run`, `--limit`, `--budget`.
+- `notebooks/train_colab.ipynb`: training and evaluation on Google Colab.
+- `explore.py`: ad-hoc exploration script at the root, not part of the package.
+- `docs/slides_fixes.md`: slide corrections and future-work list.
+
+### Tests
+- `tests/`: 348 tests (pytest). `pytest.ini` sets `pythonpath = .` and `testpaths = tests`.
+- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
+- Gaps: no direct unit tests for `graph.py`, `reasoning.py`, `generate.py`, `extract.py`, `evaluate.py`, `load_semeval.py`, `make_template_data.py`.
+
+## Data
+
+All paths are relative to the repository root.
+
+- `data/processed/gold.json`: 30 hand-written sentences with `(cause, effect)` relation pairs. Development fixture for rule evaluation. The rules were developed while looking at this file, so scores on it are not a fair estimate of generalization. Never used for training.
+- `data/processed/gold_test.json`: 90 sentences, 37.8% without a causal relation. Written for evaluation, labels drafted with an LLM assistant and not independently verified by a second annotator. Never used for training. Its error analysis (`results/error_analysis_baseline.md`) informed the rule extension, so scores on it after that change are no longer an independent held-out estimate; compare `results/baseline.json` with `results/after_rule_extension.json` with that in mind.
+- `data/processed/synthetic.jsonl`: 300 template sentences (240 causal, 60 non-causal). Training data for the tagger and the synthetic classifier. Fields: `text`, `cause`, `effect`, `trigger`, `source`.
+- `data/processed/semeval_train.jsonl` (8000 rows) and `semeval_test.jsonl` (2717 rows): binary SemEval-2010 Task 8 (Cause-Effect vs other), with entity markers removed.
+- `data/raw/cache.jsonl`: cache of LLM generation calls (git-ignored).
+- `models/`: checkpoints (`*.pt`, git-ignored) and their `*_metrics.json` files.
+- `REPORT.md` and `README.md`: report, protocol, and limitations.
+
+## Commands
+
+Setup (PowerShell):
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+```
+
+Tests (run the full suite after every change):
+
+```powershell
+python -m pytest
+```
+
+Expected result: `348 passed`.
+
+CLI:
+
+```powershell
+python -m src.pipeline --text "Drought leads to crop failure. Crop failure causes prices to rise." --question "How does drought affect prices?"
+python -m src.pipeline --extractor tagger --model models\tagger.pt --text "..." --question "..."
+python -m src.pipeline --extractor hybrid --text "..." --question "..."
+```
+
+Training:
+
+```powershell
+python scripts\make_template_data.py
+python -m src.train_tagger --epochs 5                    # models\tagger.pt
+python -m src.classifier --epochs 5                      # models\classifier.pt
+python -m src.classifier --semeval                       # models\classifier_semeval.pt
+python -m src.classifier --semeval --bilstm              # models\bilstm_semeval.pt
+python scripts\load_semeval.py                           # SemEval JSONL (first run downloads data)
+```
+
+Evaluation:
+
+```powershell
+python -m src.evaluate                                   # relation-level, gold.json
+python -m src.evaluate --extractor hybrid
+python -m src.evaluate --table
+python -m src.evaluate --semeval
+python -m src.evaluate --gold-test
+python -m eval.evaluate_extraction --method all --data data/processed/gold_test.json --output results/baseline.json
+python -m eval.evaluate_extraction --method rules                 # one method, writes results/rules_gold_test.json
+```
+
+LLM data generation (optional, needs `ANTHROPIC_API_KEY` in the local terminal):
+
+```powershell
+python scripts\generate_data.py --dry-run
+python scripts\generate_data.py --limit 1
+```
+
+## Working rules
+
+1. Do not rewrite from scratch. Extend the existing code and keep the current modules and interfaces working.
+2. After every change, run the full test suite (`python -m pytest`). The suite must keep passing in full (see "Tests" above for the current count) and none may break. Report the actual result, including failures.
+3. Cover every new module with tests in `tests/`.
+4. Never inflate metrics. Every reported number must state:
+   - the sample (name, size, and split, e.g. "SemEval test, 2717 sentences" or "gold.json, 6-sentence seed-17 slice");
+   - the matching criterion (e.g. sentence-level binary label, or exact string match of cause/effect phrases; micro vs macro averaging).
+   If a set was used during development, say so next to the number.
+5. Do not train on `gold.json` or `gold_test.json`. Do not change extraction rules to fit them without saying so.
+6. No external API calls at inference time.
+7. Project text is in English (see Language).
+
+## Known limitations (keep in mind when changing code)
+
+- Negation: denied relations ("does not cause", "no evidence that X causes Y") are stored as `negated` edges and skipped by path search, but `generate.answer` does not mention them; evaluation (`extract_pairs`) drops them.
+- Modality: `may`, `might`, `could`, `possibly`, `likely`, `tend`, `seem`, `appear` set `hedged`; `can` is deliberately not a hedge. `generate.answer` still states hedged edges as certain ("directly causes").
+- Polarity: it is the sign of the effect's direction of change ("causes crop failure" is -1, "reduces crop failure" is +1); it is only as good as the lexicon and the parse. Verbs `reduce`, `increase`, `decrease`, `boost` are extracted only with a non-agentive subject and a direct object; other influence verbs (`raise`, `improve`, `cut`, `prevent`) are not extracted.
+- Parser dependence: the small spaCy model often tags present-tense "results" or a gerund subject as a noun ("Overfishing results in ..."); only part of these is recovered by `nominal_result_relations`, the rest is missed.
+- `contribute`, `drive` and `thanks to` are accepted only under guards (no person subject, `drive` needs `up`/`down`, `thanks to` only sentence-initial with a comma), so many true uses are skipped on purpose.
+- Cross-sentence links use the effect of the previous sentence's relation as the cause when there is one, otherwise the whole previous clause; this is an assumption about what "As a result" refers to.
+- Graph nodes are lexical lemma strings: no coreference, no synonyms, "crop failure" and "failure" are different nodes.
+- Question entities are the first two noun chunks, so the order of the question determines the path direction.
+- `hybrid` mode pairs every predicted cause span with every predicted effect span in a sentence, which can create false edges.
+- The tagger is trained on about 240 synthetic causal sentences; its quality on real text is unknown.
+- The "MLP" classifier averages word embeddings and ignores word order.
+- The `phrase` function contains a hand-coded `taxes` -> `tax` correction for a spaCy lemmatization error.
