@@ -71,13 +71,14 @@ Not implemented yet:
 - `scripts/make_template_data.py`: writes `data/processed/synthetic.jsonl`.
 - `scripts/load_semeval.py`: downloads SemEval-2010 Task 8 via `datasets` and writes binary JSONL.
 - `scripts/generate_data.py`: the only module that calls the Anthropic API (data generation, not inference). Supports `--dry-run`, `--limit`, `--budget`.
+- `scripts/plot_training_curves.py`: train-loss/dev-F1 curves (PNG, `results/curves/`) for the MLP classifier, the attention span tagger, and the Kaggle XLM-R+LoRA run; binary confusion matrices and per-class (causal / not-causal) P/R/F1 (JSON, `results/confusion/`) for the SemEval MLP/BiLSTM classifiers and the synthetic-test MLP.
 - `notebooks/train_colab.ipynb`: training and evaluation on Google Colab.
 - `explore.py`: ad-hoc exploration script at the root, not part of the package.
 - `docs/slides_fixes.md`: slide corrections and future-work list.
 
 ### Tests
-- `tests/`: 355 tests (pytest). `pytest.ini` sets `pythonpath = .` and `testpaths = tests`.
-- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
+- `tests/`: 359 tests (pytest). `pytest.ini` sets `pythonpath = .` and `testpaths = tests`.
+- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), the per-class confusion-matrix math (`test_plot_training_curves.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
 - Gaps: no direct unit tests for `graph.py`, `reasoning.py`, `generate.py`, `extract.py`, `evaluate.py`, `load_semeval.py`, `make_template_data.py`.
 
 ## Data
@@ -109,7 +110,7 @@ Tests (run the full suite after every change):
 python -m pytest
 ```
 
-Expected result: `355 passed`.
+Expected result: `359 passed`.
 
 CLI:
 

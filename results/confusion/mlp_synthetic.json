@@ -1,0 +1,25 @@
+{
+  "name": "mlp_synthetic",
+  "model_path": "models/classifier.pt",
+  "n": 27,
+  "confusion_matrix": {
+    "tp": 21,
+    "fp": 6,
+    "fn": 0,
+    "tn": 0
+  },
+  "accuracy": 0.7777777777777778,
+  "macro_f1": 0.43750000000000006,
+  "per_class": {
+    "causal": {
+      "precision": 0.7777777777777778,
+      "recall": 1.0,
+      "f1": 0.8750000000000001
+    },
+    "not_causal": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  }
+}

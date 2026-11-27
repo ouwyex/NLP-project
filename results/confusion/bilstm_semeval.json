@@ -1,0 +1,25 @@
+{
+  "name": "bilstm_semeval",
+  "model_path": "models/bilstm_semeval.pt",
+  "n": 2717,
+  "confusion_matrix": {
+    "tp": 272,
+    "fp": 136,
+    "fn": 56,
+    "tn": 2253
+  },
+  "accuracy": 0.9293338240706662,
+  "macro_f1": 0.8491309900605253,
+  "per_class": {
+    "causal": {
+      "precision": 0.6666666666666666,
+      "recall": 0.8292682926829268,
+      "f1": 0.7391304347826086
+    },
+    "not_causal": {
+      "precision": 0.9757470766565612,
+      "recall": 0.9430724152365006,
+      "f1": 0.9591315453384418
+    }
+  }
+}
