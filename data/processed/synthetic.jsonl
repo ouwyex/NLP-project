@@ -1,0 +1,300 @@
+{"text": "Because of drought, crop failure.", "cause": "drought", "effect": "crop failure", "trigger": "because of", "source": "template"}
+{"text": "The interest rate hike and poor sleep were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Budget cuts, therefore fewer teachers.", "cause": "budget cuts", "effect": "fewer teachers", "trigger": "therefore", "source": "template"}
+{"text": "A virus outbreak leads to hospital overload.", "cause": "a virus outbreak", "effect": "hospital overload", "trigger": "leads to", "source": "template"}
+{"text": "A drop in enrollment happened before a heat wave was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of rising fuel costs, higher transport prices.", "cause": "rising fuel costs", "effect": "higher transport prices", "trigger": "because of", "source": "template"}
+{"text": "Heavy rain causes flooding.", "cause": "heavy rain", "effect": "flooding", "trigger": "causes", "source": "template"}
+{"text": "Heavy rain, therefore flooding.", "cause": "heavy rain", "effect": "flooding", "trigger": "therefore", "source": "template"}
+{"text": "The new policy produces a drop in enrollment.", "cause": "the new policy", "effect": "a drop in enrollment", "trigger": "produces", "source": "template"}
+{"text": "Heavy traffic causes longer commute times.", "cause": "heavy traffic", "effect": "longer commute times", "trigger": "causes", "source": "template"}
+{"text": "The report describes a heat wave and, separately, a rise in temperature.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Urban sprawl leads to more car use.", "cause": "urban sprawl", "effect": "more car use", "trigger": "leads to", "source": "template"}
+{"text": "Air pollution, therefore respiratory illness.", "cause": "air pollution", "effect": "respiratory illness", "trigger": "therefore", "source": "template"}
+{"text": "Rising fuel costs produces higher transport prices.", "cause": "rising fuel costs", "effect": "higher transport prices", "trigger": "produces", "source": "template"}
+{"text": "The report describes a viral post and, separately, high pressure.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A sudden market crash results in panic selling.", "cause": "a sudden market crash", "effect": "panic selling", "trigger": "results in", "source": "template"}
+{"text": "Because of a sudden market crash, panic selling.", "cause": "a sudden market crash", "effect": "panic selling", "trigger": "because of", "source": "template"}
+{"text": "Deforestation produces soil erosion.", "cause": "deforestation", "effect": "soil erosion", "trigger": "produces", "source": "template"}
+{"text": "Drought leads to crop failure.", "cause": "drought", "effect": "crop failure", "trigger": "leads to", "source": "template"}
+{"text": "A lack of exercise, therefore weight gain.", "cause": "a lack of exercise", "effect": "weight gain", "trigger": "therefore", "source": "template"}
+{"text": "Excess fertilizer produces algae blooms.", "cause": "excess fertilizer", "effect": "algae blooms", "trigger": "produces", "source": "template"}
+{"text": "Increased energy use happened before air pollution was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A chemical reaction leads to a change in color.", "cause": "a chemical reaction", "effect": "a change in color", "trigger": "leads to", "source": "template"}
+{"text": "A shortage of drivers produces late bus arrivals.", "cause": "a shortage of drivers", "effect": "late bus arrivals", "trigger": "produces", "source": "template"}
+{"text": "A long strike results in delayed deliveries.", "cause": "a long strike", "effect": "delayed deliveries", "trigger": "results in", "source": "template"}
+{"text": "A strong wind leads to a wildfire spread.", "cause": "a strong wind", "effect": "a wildfire spread", "trigger": "leads to", "source": "template"}
+{"text": "Weight gain because of a lack of exercise.", "cause": "a lack of exercise", "effect": "weight gain", "trigger": "because of", "source": "template"}
+{"text": "Because of urban sprawl, more car use.", "cause": "urban sprawl", "effect": "more car use", "trigger": "because of", "source": "template"}
+{"text": "A chemical reaction causes a change in color.", "cause": "a chemical reaction", "effect": "a change in color", "trigger": "causes", "source": "template"}
+{"text": "A broken pump causes a flooded basement.", "cause": "a broken pump", "effect": "a flooded basement", "trigger": "causes", "source": "template"}
+{"text": "A sudden market crash happened before cheap credit was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of a bug in the code, system crashes.", "cause": "a bug in the code", "effect": "system crashes", "trigger": "because of", "source": "template"}
+{"text": "A lack of exercise results in weight gain.", "cause": "a lack of exercise", "effect": "weight gain", "trigger": "results in", "source": "template"}
+{"text": "The drought produces a fall in river levels.", "cause": "the drought", "effect": "a fall in river levels", "trigger": "produces", "source": "template"}
+{"text": "Because of a heat wave, water shortages.", "cause": "a heat wave", "effect": "water shortages", "trigger": "because of", "source": "template"}
+{"text": "The report describes a heat wave and, separately, a drop in enrollment.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Air pollution causes respiratory illness.", "cause": "air pollution", "effect": "respiratory illness", "trigger": "causes", "source": "template"}
+{"text": "The new policy, therefore a drop in enrollment.", "cause": "the new policy", "effect": "a drop in enrollment", "trigger": "therefore", "source": "template"}
+{"text": "Fruit losses because of the frost.", "cause": "the frost", "effect": "fruit losses", "trigger": "because of", "source": "template"}
+{"text": "A viral post leads to a surge in visitors.", "cause": "a viral post", "effect": "a surge in visitors", "trigger": "leads to", "source": "template"}
+{"text": "A late harvest produces lower grain quality.", "cause": "a late harvest", "effect": "lower grain quality", "trigger": "produces", "source": "template"}
+{"text": "The report describes budget cuts and, separately, food shortages.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "The crop failure causes higher food prices.", "cause": "the crop failure", "effect": "higher food prices", "trigger": "causes", "source": "template"}
+{"text": "The frost causes fruit losses.", "cause": "the frost", "effect": "fruit losses", "trigger": "causes", "source": "template"}
+{"text": "A lack of exercise produces weight gain.", "cause": "a lack of exercise", "effect": "weight gain", "trigger": "produces", "source": "template"}
+{"text": "Heavy rain produces flooding.", "cause": "heavy rain", "effect": "flooding", "trigger": "produces", "source": "template"}
+{"text": "Because of a viral post, a surge in visitors.", "cause": "a viral post", "effect": "a surge in visitors", "trigger": "because of", "source": "template"}
+{"text": "Increased energy use because of the heat.", "cause": "the heat", "effect": "increased energy use", "trigger": "because of", "source": "template"}
+{"text": "Analysts recorded slower housing demand while water shortages was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Fruit losses and a chemical reaction were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Lower sales was reported after poor sleep in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Analysts recorded urban sprawl while lower grain quality was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "The drought causes a fall in river levels.", "cause": "the drought", "effect": "a fall in river levels", "trigger": "causes", "source": "template"}
+{"text": "A bug in the code, therefore system crashes.", "cause": "a bug in the code", "effect": "system crashes", "trigger": "therefore", "source": "template"}
+{"text": "Low rainfall produces food shortages.", "cause": "low rainfall", "effect": "food shortages", "trigger": "produces", "source": "template"}
+{"text": "Panic selling because of a sudden market crash.", "cause": "a sudden market crash", "effect": "panic selling", "trigger": "because of", "source": "template"}
+{"text": "Hospital overload because of a virus outbreak.", "cause": "a virus outbreak", "effect": "hospital overload", "trigger": "because of", "source": "template"}
+{"text": "Analysts recorded reduced concentration while a broken pump was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of the new policy, a drop in enrollment.", "cause": "the new policy", "effect": "a drop in enrollment", "trigger": "because of", "source": "template"}
+{"text": "Analysts recorded crop failure while a long strike was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A bug in the code produces system crashes.", "cause": "a bug in the code", "effect": "system crashes", "trigger": "produces", "source": "template"}
+{"text": "Because of a long strike, delayed deliveries.", "cause": "a long strike", "effect": "delayed deliveries", "trigger": "because of", "source": "template"}
+{"text": "Urban sprawl and low rainfall were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of budget cuts, fewer teachers.", "cause": "budget cuts", "effect": "fewer teachers", "trigger": "because of", "source": "template"}
+{"text": "A tax increase results in lower sales.", "cause": "a tax increase", "effect": "lower sales", "trigger": "results in", "source": "template"}
+{"text": "A chemical reaction was reported after a late harvest in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Poor sleep results in reduced concentration.", "cause": "poor sleep", "effect": "reduced concentration", "trigger": "results in", "source": "template"}
+{"text": "A chemical reaction results in a change in color.", "cause": "a chemical reaction", "effect": "a change in color", "trigger": "results in", "source": "template"}
+{"text": "Urban sprawl, therefore more car use.", "cause": "urban sprawl", "effect": "more car use", "trigger": "therefore", "source": "template"}
+{"text": "A missing index, therefore slow queries.", "cause": "a missing index", "effect": "slow queries", "trigger": "therefore", "source": "template"}
+{"text": "The new policy results in a drop in enrollment.", "cause": "the new policy", "effect": "a drop in enrollment", "trigger": "results in", "source": "template"}
+{"text": "Higher food prices because of the crop failure.", "cause": "the crop failure", "effect": "higher food prices", "trigger": "because of", "source": "template"}
+{"text": "Budget cuts results in fewer teachers.", "cause": "budget cuts", "effect": "fewer teachers", "trigger": "results in", "source": "template"}
+{"text": "A bug in the code and slow queries were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of a chemical reaction, a change in color.", "cause": "a chemical reaction", "effect": "a change in color", "trigger": "because of", "source": "template"}
+{"text": "Cheap credit leads to a housing boom.", "cause": "cheap credit", "effect": "a housing boom", "trigger": "leads to", "source": "template"}
+{"text": "More car use happened before poor sleep was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Poor sleep and a wildfire spread were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A virus outbreak results in hospital overload.", "cause": "a virus outbreak", "effect": "hospital overload", "trigger": "results in", "source": "template"}
+{"text": "A broken pump leads to a flooded basement.", "cause": "a broken pump", "effect": "a flooded basement", "trigger": "leads to", "source": "template"}
+{"text": "Late payments, therefore a credit score drop.", "cause": "late payments", "effect": "a credit score drop", "trigger": "therefore", "source": "template"}
+{"text": "Low rainfall leads to food shortages.", "cause": "low rainfall", "effect": "food shortages", "trigger": "leads to", "source": "template"}
+{"text": "Analysts recorded the frost while respiratory illness was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Overfishing results in fish stock decline.", "cause": "overfishing", "effect": "fish stock decline", "trigger": "results in", "source": "template"}
+{"text": "A shortage of drivers results in late bus arrivals.", "cause": "a shortage of drivers", "effect": "late bus arrivals", "trigger": "results in", "source": "template"}
+{"text": "A virus outbreak produces hospital overload.", "cause": "a virus outbreak", "effect": "hospital overload", "trigger": "produces", "source": "template"}
+{"text": "Low rainfall, therefore food shortages.", "cause": "low rainfall", "effect": "food shortages", "trigger": "therefore", "source": "template"}
+{"text": "A strong wind causes a wildfire spread.", "cause": "a strong wind", "effect": "a wildfire spread", "trigger": "causes", "source": "template"}
+{"text": "A shortage of drivers happened before the interest rate hike was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A wildfire spread and a tax increase were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "The frost results in fruit losses.", "cause": "the frost", "effect": "fruit losses", "trigger": "results in", "source": "template"}
+{"text": "A heat wave causes water shortages.", "cause": "a heat wave", "effect": "water shortages", "trigger": "causes", "source": "template"}
+{"text": "Soil erosion because of deforestation.", "cause": "deforestation", "effect": "soil erosion", "trigger": "because of", "source": "template"}
+{"text": "Deforestation results in soil erosion.", "cause": "deforestation", "effect": "soil erosion", "trigger": "results in", "source": "template"}
+{"text": "Heavy traffic produces longer commute times.", "cause": "heavy traffic", "effect": "longer commute times", "trigger": "produces", "source": "template"}
+{"text": "The frost leads to fruit losses.", "cause": "the frost", "effect": "fruit losses", "trigger": "leads to", "source": "template"}
+{"text": "A tax increase, therefore lower sales.", "cause": "a tax increase", "effect": "lower sales", "trigger": "therefore", "source": "template"}
+{"text": "High pressure leads to a rise in temperature.", "cause": "high pressure", "effect": "a rise in temperature", "trigger": "leads to", "source": "template"}
+{"text": "A missing index produces slow queries.", "cause": "a missing index", "effect": "slow queries", "trigger": "produces", "source": "template"}
+{"text": "Because of a tax increase, lower sales.", "cause": "a tax increase", "effect": "lower sales", "trigger": "because of", "source": "template"}
+{"text": "The drought leads to a fall in river levels.", "cause": "the drought", "effect": "a fall in river levels", "trigger": "leads to", "source": "template"}
+{"text": "A broken pump produces a flooded basement.", "cause": "a broken pump", "effect": "a flooded basement", "trigger": "produces", "source": "template"}
+{"text": "Rising fuel costs, therefore higher transport prices.", "cause": "rising fuel costs", "effect": "higher transport prices", "trigger": "therefore", "source": "template"}
+{"text": "A missing index causes slow queries.", "cause": "a missing index", "effect": "slow queries", "trigger": "causes", "source": "template"}
+{"text": "A storm produces power outages.", "cause": "a storm", "effect": "power outages", "trigger": "produces", "source": "template"}
+{"text": "Overfishing causes fish stock decline.", "cause": "overfishing", "effect": "fish stock decline", "trigger": "causes", "source": "template"}
+{"text": "Heavy traffic leads to longer commute times.", "cause": "heavy traffic", "effect": "longer commute times", "trigger": "leads to", "source": "template"}
+{"text": "The frost, therefore fruit losses.", "cause": "the frost", "effect": "fruit losses", "trigger": "therefore", "source": "template"}
+{"text": "Late payments leads to a credit score drop.", "cause": "late payments", "effect": "a credit score drop", "trigger": "leads to", "source": "template"}
+{"text": "A surge in visitors because of a viral post.", "cause": "a viral post", "effect": "a surge in visitors", "trigger": "because of", "source": "template"}
+{"text": "A change in color because of a chemical reaction.", "cause": "a chemical reaction", "effect": "a change in color", "trigger": "because of", "source": "template"}
+{"text": "A storm, therefore power outages.", "cause": "a storm", "effect": "power outages", "trigger": "therefore", "source": "template"}
+{"text": "Analysts recorded excess fertilizer while urban sprawl was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A long strike causes delayed deliveries.", "cause": "a long strike", "effect": "delayed deliveries", "trigger": "causes", "source": "template"}
+{"text": "The interest rate hike, therefore slower housing demand.", "cause": "the interest rate hike", "effect": "slower housing demand", "trigger": "therefore", "source": "template"}
+{"text": "A long strike leads to delayed deliveries.", "cause": "a long strike", "effect": "delayed deliveries", "trigger": "leads to", "source": "template"}
+{"text": "Excess fertilizer causes algae blooms.", "cause": "excess fertilizer", "effect": "algae blooms", "trigger": "causes", "source": "template"}
+{"text": "The crop failure, therefore higher food prices.", "cause": "the crop failure", "effect": "higher food prices", "trigger": "therefore", "source": "template"}
+{"text": "Analysts recorded the heat while poor sleep was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Analysts recorded weight gain while a chemical reaction was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Excess fertilizer, therefore algae blooms.", "cause": "excess fertilizer", "effect": "algae blooms", "trigger": "therefore", "source": "template"}
+{"text": "Because of poor sleep, reduced concentration.", "cause": "poor sleep", "effect": "reduced concentration", "trigger": "because of", "source": "template"}
+{"text": "Flooding because of heavy rain.", "cause": "heavy rain", "effect": "flooding", "trigger": "because of", "source": "template"}
+{"text": "A heat wave and air pollution were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A housing boom because of cheap credit.", "cause": "cheap credit", "effect": "a housing boom", "trigger": "because of", "source": "template"}
+{"text": "A late harvest, therefore lower grain quality.", "cause": "a late harvest", "effect": "lower grain quality", "trigger": "therefore", "source": "template"}
+{"text": "A wildfire spread was reported after flooding in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A late harvest leads to lower grain quality.", "cause": "a late harvest", "effect": "lower grain quality", "trigger": "leads to", "source": "template"}
+{"text": "A lack of exercise causes weight gain.", "cause": "a lack of exercise", "effect": "weight gain", "trigger": "causes", "source": "template"}
+{"text": "The drought, therefore a fall in river levels.", "cause": "the drought", "effect": "a fall in river levels", "trigger": "therefore", "source": "template"}
+{"text": "Overfishing produces fish stock decline.", "cause": "overfishing", "effect": "fish stock decline", "trigger": "produces", "source": "template"}
+{"text": "A shortage of drivers, therefore late bus arrivals.", "cause": "a shortage of drivers", "effect": "late bus arrivals", "trigger": "therefore", "source": "template"}
+{"text": "The interest rate hike produces slower housing demand.", "cause": "the interest rate hike", "effect": "slower housing demand", "trigger": "produces", "source": "template"}
+{"text": "The report describes a virus outbreak and, separately, heavy traffic.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "System crashes because of a bug in the code.", "cause": "a bug in the code", "effect": "system crashes", "trigger": "because of", "source": "template"}
+{"text": "Rising fuel costs causes higher transport prices.", "cause": "rising fuel costs", "effect": "higher transport prices", "trigger": "causes", "source": "template"}
+{"text": "Cheap credit causes a housing boom.", "cause": "cheap credit", "effect": "a housing boom", "trigger": "causes", "source": "template"}
+{"text": "Because of a strong wind, a wildfire spread.", "cause": "a strong wind", "effect": "a wildfire spread", "trigger": "because of", "source": "template"}
+{"text": "Higher transport prices because of rising fuel costs.", "cause": "rising fuel costs", "effect": "higher transport prices", "trigger": "because of", "source": "template"}
+{"text": "The heat results in increased energy use.", "cause": "the heat", "effect": "increased energy use", "trigger": "results in", "source": "template"}
+{"text": "Late bus arrivals because of a shortage of drivers.", "cause": "a shortage of drivers", "effect": "late bus arrivals", "trigger": "because of", "source": "template"}
+{"text": "Slow queries was reported after increased energy use in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Deforestation, therefore soil erosion.", "cause": "deforestation", "effect": "soil erosion", "trigger": "therefore", "source": "template"}
+{"text": "Slower housing demand because of the interest rate hike.", "cause": "the interest rate hike", "effect": "slower housing demand", "trigger": "because of", "source": "template"}
+{"text": "A shortage of drivers leads to late bus arrivals.", "cause": "a shortage of drivers", "effect": "late bus arrivals", "trigger": "leads to", "source": "template"}
+{"text": "A viral post, therefore a surge in visitors.", "cause": "a viral post", "effect": "a surge in visitors", "trigger": "therefore", "source": "template"}
+{"text": "A storm causes power outages.", "cause": "a storm", "effect": "power outages", "trigger": "causes", "source": "template"}
+{"text": "Heavy traffic, therefore longer commute times.", "cause": "heavy traffic", "effect": "longer commute times", "trigger": "therefore", "source": "template"}
+{"text": "Because of the interest rate hike, slower housing demand.", "cause": "the interest rate hike", "effect": "slower housing demand", "trigger": "because of", "source": "template"}
+{"text": "A sudden market crash leads to panic selling.", "cause": "a sudden market crash", "effect": "panic selling", "trigger": "leads to", "source": "template"}
+{"text": "Because of a virus outbreak, hospital overload.", "cause": "a virus outbreak", "effect": "hospital overload", "trigger": "because of", "source": "template"}
+{"text": "A drop in enrollment because of the new policy.", "cause": "the new policy", "effect": "a drop in enrollment", "trigger": "because of", "source": "template"}
+{"text": "A tax increase causes lower sales.", "cause": "a tax increase", "effect": "lower sales", "trigger": "causes", "source": "template"}
+{"text": "Budget cuts causes fewer teachers.", "cause": "budget cuts", "effect": "fewer teachers", "trigger": "causes", "source": "template"}
+{"text": "Hospital overload happened before a surge in visitors was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Drought produces crop failure.", "cause": "drought", "effect": "crop failure", "trigger": "produces", "source": "template"}
+{"text": "A tax increase was reported after a viral post in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Cheap credit results in a housing boom.", "cause": "cheap credit", "effect": "a housing boom", "trigger": "results in", "source": "template"}
+{"text": "Rising fuel costs results in higher transport prices.", "cause": "rising fuel costs", "effect": "higher transport prices", "trigger": "results in", "source": "template"}
+{"text": "More car use because of urban sprawl.", "cause": "urban sprawl", "effect": "more car use", "trigger": "because of", "source": "template"}
+{"text": "High pressure produces a rise in temperature.", "cause": "high pressure", "effect": "a rise in temperature", "trigger": "produces", "source": "template"}
+{"text": "A strong wind happened before low rainfall was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of the crop failure, higher food prices.", "cause": "the crop failure", "effect": "higher food prices", "trigger": "because of", "source": "template"}
+{"text": "A heat wave leads to water shortages.", "cause": "a heat wave", "effect": "water shortages", "trigger": "leads to", "source": "template"}
+{"text": "The new policy happened before overfishing was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Late payments produces a credit score drop.", "cause": "late payments", "effect": "a credit score drop", "trigger": "produces", "source": "template"}
+{"text": "A rise in temperature was reported after a chemical reaction in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "The crop failure leads to higher food prices.", "cause": "the crop failure", "effect": "higher food prices", "trigger": "leads to", "source": "template"}
+{"text": "A viral post causes a surge in visitors.", "cause": "a viral post", "effect": "a surge in visitors", "trigger": "causes", "source": "template"}
+{"text": "The heat causes increased energy use.", "cause": "the heat", "effect": "increased energy use", "trigger": "causes", "source": "template"}
+{"text": "Poor sleep produces reduced concentration.", "cause": "poor sleep", "effect": "reduced concentration", "trigger": "produces", "source": "template"}
+{"text": "Because of a late harvest, lower grain quality.", "cause": "a late harvest", "effect": "lower grain quality", "trigger": "because of", "source": "template"}
+{"text": "A bug in the code results in system crashes.", "cause": "a bug in the code", "effect": "system crashes", "trigger": "results in", "source": "template"}
+{"text": "Poor sleep leads to reduced concentration.", "cause": "poor sleep", "effect": "reduced concentration", "trigger": "leads to", "source": "template"}
+{"text": "Drought results in crop failure.", "cause": "drought", "effect": "crop failure", "trigger": "results in", "source": "template"}
+{"text": "A strong wind results in a wildfire spread.", "cause": "a strong wind", "effect": "a wildfire spread", "trigger": "results in", "source": "template"}
+{"text": "The crop failure produces higher food prices.", "cause": "the crop failure", "effect": "higher food prices", "trigger": "produces", "source": "template"}
+{"text": "A sudden market crash produces panic selling.", "cause": "a sudden market crash", "effect": "panic selling", "trigger": "produces", "source": "template"}
+{"text": "A broken pump results in a flooded basement.", "cause": "a broken pump", "effect": "a flooded basement", "trigger": "results in", "source": "template"}
+{"text": "A long strike, therefore delayed deliveries.", "cause": "a long strike", "effect": "delayed deliveries", "trigger": "therefore", "source": "template"}
+{"text": "Because of deforestation, soil erosion.", "cause": "deforestation", "effect": "soil erosion", "trigger": "because of", "source": "template"}
+{"text": "A heat wave produces water shortages.", "cause": "a heat wave", "effect": "water shortages", "trigger": "produces", "source": "template"}
+{"text": "High pressure, therefore a rise in temperature.", "cause": "high pressure", "effect": "a rise in temperature", "trigger": "therefore", "source": "template"}
+{"text": "The heat leads to increased energy use.", "cause": "the heat", "effect": "increased energy use", "trigger": "leads to", "source": "template"}
+{"text": "Excess fertilizer leads to algae blooms.", "cause": "excess fertilizer", "effect": "algae blooms", "trigger": "leads to", "source": "template"}
+{"text": "More car use happened before a drop in enrollment was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A storm leads to power outages.", "cause": "a storm", "effect": "power outages", "trigger": "leads to", "source": "template"}
+{"text": "Power outages because of a storm.", "cause": "a storm", "effect": "power outages", "trigger": "because of", "source": "template"}
+{"text": "A credit score drop happened before a tax increase was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of the heat, increased energy use.", "cause": "the heat", "effect": "increased energy use", "trigger": "because of", "source": "template"}
+{"text": "A tax increase leads to lower sales.", "cause": "a tax increase", "effect": "lower sales", "trigger": "leads to", "source": "template"}
+{"text": "The new policy happened before the interest rate hike was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "High pressure results in a rise in temperature.", "cause": "high pressure", "effect": "a rise in temperature", "trigger": "results in", "source": "template"}
+{"text": "Deforestation causes soil erosion.", "cause": "deforestation", "effect": "soil erosion", "trigger": "causes", "source": "template"}
+{"text": "Analysts recorded excess fertilizer while drought was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of heavy traffic, longer commute times.", "cause": "heavy traffic", "effect": "longer commute times", "trigger": "because of", "source": "template"}
+{"text": "Drought causes crop failure.", "cause": "drought", "effect": "crop failure", "trigger": "causes", "source": "template"}
+{"text": "The report describes a change in color and, separately, a wildfire spread.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A fall in river levels because of the drought.", "cause": "the drought", "effect": "a fall in river levels", "trigger": "because of", "source": "template"}
+{"text": "Because of late payments, a credit score drop.", "cause": "late payments", "effect": "a credit score drop", "trigger": "because of", "source": "template"}
+{"text": "A tax increase produces lower sales.", "cause": "a tax increase", "effect": "lower sales", "trigger": "produces", "source": "template"}
+{"text": "Because of a lack of exercise, weight gain.", "cause": "a lack of exercise", "effect": "weight gain", "trigger": "because of", "source": "template"}
+{"text": "The heat produces increased energy use.", "cause": "the heat", "effect": "increased energy use", "trigger": "produces", "source": "template"}
+{"text": "Water shortages because of a heat wave.", "cause": "a heat wave", "effect": "water shortages", "trigger": "because of", "source": "template"}
+{"text": "A tax increase and the interest rate hike were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A heat wave results in water shortages.", "cause": "a heat wave", "effect": "water shortages", "trigger": "results in", "source": "template"}
+{"text": "Because of overfishing, fish stock decline.", "cause": "overfishing", "effect": "fish stock decline", "trigger": "because of", "source": "template"}
+{"text": "A late harvest results in lower grain quality.", "cause": "a late harvest", "effect": "lower grain quality", "trigger": "results in", "source": "template"}
+{"text": "Crop failure because of drought.", "cause": "drought", "effect": "crop failure", "trigger": "because of", "source": "template"}
+{"text": "A credit score drop because of late payments.", "cause": "late payments", "effect": "a credit score drop", "trigger": "because of", "source": "template"}
+{"text": "Lower sales because of a tax increase.", "cause": "a tax increase", "effect": "lower sales", "trigger": "because of", "source": "template"}
+{"text": "Because of a shortage of drivers, late bus arrivals.", "cause": "a shortage of drivers", "effect": "late bus arrivals", "trigger": "because of", "source": "template"}
+{"text": "Overfishing, therefore fish stock decline.", "cause": "overfishing", "effect": "fish stock decline", "trigger": "therefore", "source": "template"}
+{"text": "Analysts recorded the heat while lower sales was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A heat wave, therefore water shortages.", "cause": "a heat wave", "effect": "water shortages", "trigger": "therefore", "source": "template"}
+{"text": "A strong wind, therefore a wildfire spread.", "cause": "a strong wind", "effect": "a wildfire spread", "trigger": "therefore", "source": "template"}
+{"text": "A sudden market crash was reported after crop failure in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A bug in the code and poor sleep were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of air pollution, respiratory illness.", "cause": "air pollution", "effect": "respiratory illness", "trigger": "because of", "source": "template"}
+{"text": "Excess fertilizer results in algae blooms.", "cause": "excess fertilizer", "effect": "algae blooms", "trigger": "results in", "source": "template"}
+{"text": "Because of the drought, a fall in river levels.", "cause": "the drought", "effect": "a fall in river levels", "trigger": "because of", "source": "template"}
+{"text": "A shortage of drivers causes late bus arrivals.", "cause": "a shortage of drivers", "effect": "late bus arrivals", "trigger": "causes", "source": "template"}
+{"text": "A chemical reaction produces a change in color.", "cause": "a chemical reaction", "effect": "a change in color", "trigger": "produces", "source": "template"}
+{"text": "Cheap credit, therefore a housing boom.", "cause": "cheap credit", "effect": "a housing boom", "trigger": "therefore", "source": "template"}
+{"text": "Deforestation leads to soil erosion.", "cause": "deforestation", "effect": "soil erosion", "trigger": "leads to", "source": "template"}
+{"text": "Poor sleep causes reduced concentration.", "cause": "poor sleep", "effect": "reduced concentration", "trigger": "causes", "source": "template"}
+{"text": "The drought results in a fall in river levels.", "cause": "the drought", "effect": "a fall in river levels", "trigger": "results in", "source": "template"}
+{"text": "The report describes power outages and, separately, a missing index.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A rise in temperature because of high pressure.", "cause": "high pressure", "effect": "a rise in temperature", "trigger": "because of", "source": "template"}
+{"text": "A viral post results in a surge in visitors.", "cause": "a viral post", "effect": "a surge in visitors", "trigger": "results in", "source": "template"}
+{"text": "Delayed deliveries because of a long strike.", "cause": "a long strike", "effect": "delayed deliveries", "trigger": "because of", "source": "template"}
+{"text": "A storm results in power outages.", "cause": "a storm", "effect": "power outages", "trigger": "results in", "source": "template"}
+{"text": "A virus outbreak, therefore hospital overload.", "cause": "a virus outbreak", "effect": "hospital overload", "trigger": "therefore", "source": "template"}
+{"text": "A strong wind produces a wildfire spread.", "cause": "a strong wind", "effect": "a wildfire spread", "trigger": "produces", "source": "template"}
+{"text": "The new policy leads to a drop in enrollment.", "cause": "the new policy", "effect": "a drop in enrollment", "trigger": "leads to", "source": "template"}
+{"text": "A missing index results in slow queries.", "cause": "a missing index", "effect": "slow queries", "trigger": "results in", "source": "template"}
+{"text": "A sudden market crash causes panic selling.", "cause": "a sudden market crash", "effect": "panic selling", "trigger": "causes", "source": "template"}
+{"text": "The frost produces fruit losses.", "cause": "the frost", "effect": "fruit losses", "trigger": "produces", "source": "template"}
+{"text": "Air pollution leads to respiratory illness.", "cause": "air pollution", "effect": "respiratory illness", "trigger": "leads to", "source": "template"}
+{"text": "Heavy rain results in flooding.", "cause": "heavy rain", "effect": "flooding", "trigger": "results in", "source": "template"}
+{"text": "Urban sprawl results in more car use.", "cause": "urban sprawl", "effect": "more car use", "trigger": "results in", "source": "template"}
+{"text": "Because of low rainfall, food shortages.", "cause": "low rainfall", "effect": "food shortages", "trigger": "because of", "source": "template"}
+{"text": "Late payments results in a credit score drop.", "cause": "late payments", "effect": "a credit score drop", "trigger": "results in", "source": "template"}
+{"text": "Heavy rain leads to flooding.", "cause": "heavy rain", "effect": "flooding", "trigger": "leads to", "source": "template"}
+{"text": "Analysts recorded a chemical reaction while rising fuel costs was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "The report describes a drop in enrollment and, separately, soil erosion.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Urban sprawl produces more car use.", "cause": "urban sprawl", "effect": "more car use", "trigger": "produces", "source": "template"}
+{"text": "The report describes slow queries and, separately, longer commute times.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of a storm, power outages.", "cause": "a storm", "effect": "power outages", "trigger": "because of", "source": "template"}
+{"text": "Because of the frost, fruit losses.", "cause": "the frost", "effect": "fruit losses", "trigger": "because of", "source": "template"}
+{"text": "A bug in the code causes system crashes.", "cause": "a bug in the code", "effect": "system crashes", "trigger": "causes", "source": "template"}
+{"text": "The new policy causes a drop in enrollment.", "cause": "the new policy", "effect": "a drop in enrollment", "trigger": "causes", "source": "template"}
+{"text": "Because of heavy rain, flooding.", "cause": "heavy rain", "effect": "flooding", "trigger": "because of", "source": "template"}
+{"text": "A chemical reaction, therefore a change in color.", "cause": "a chemical reaction", "effect": "a change in color", "trigger": "therefore", "source": "template"}
+{"text": "Urban sprawl causes more car use.", "cause": "urban sprawl", "effect": "more car use", "trigger": "causes", "source": "template"}
+{"text": "A long strike produces delayed deliveries.", "cause": "a long strike", "effect": "delayed deliveries", "trigger": "produces", "source": "template"}
+{"text": "Air pollution results in respiratory illness.", "cause": "air pollution", "effect": "respiratory illness", "trigger": "results in", "source": "template"}
+{"text": "Because of cheap credit, a housing boom.", "cause": "cheap credit", "effect": "a housing boom", "trigger": "because of", "source": "template"}
+{"text": "A change in color happened before a sudden market crash was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "The heat and a drop in enrollment were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Low rainfall results in food shortages.", "cause": "low rainfall", "effect": "food shortages", "trigger": "results in", "source": "template"}
+{"text": "Low rainfall causes food shortages.", "cause": "low rainfall", "effect": "food shortages", "trigger": "causes", "source": "template"}
+{"text": "A viral post produces a surge in visitors.", "cause": "a viral post", "effect": "a surge in visitors", "trigger": "produces", "source": "template"}
+{"text": "Fewer teachers because of budget cuts.", "cause": "budget cuts", "effect": "fewer teachers", "trigger": "because of", "source": "template"}
+{"text": "More car use happened before fish stock decline was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A shortage of drivers and a late harvest were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Food shortages because of low rainfall.", "cause": "low rainfall", "effect": "food shortages", "trigger": "because of", "source": "template"}
+{"text": "Because of a missing index, slow queries.", "cause": "a missing index", "effect": "slow queries", "trigger": "because of", "source": "template"}
+{"text": "Slow queries because of a missing index.", "cause": "a missing index", "effect": "slow queries", "trigger": "because of", "source": "template"}
+{"text": "A sudden market crash, therefore panic selling.", "cause": "a sudden market crash", "effect": "panic selling", "trigger": "therefore", "source": "template"}
+{"text": "A flooded basement because of a broken pump.", "cause": "a broken pump", "effect": "a flooded basement", "trigger": "because of", "source": "template"}
+{"text": "Air pollution was reported after excess fertilizer in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Overfishing leads to fish stock decline.", "cause": "overfishing", "effect": "fish stock decline", "trigger": "leads to", "source": "template"}
+{"text": "Rising fuel costs leads to higher transport prices.", "cause": "rising fuel costs", "effect": "higher transport prices", "trigger": "leads to", "source": "template"}
+{"text": "Analysts recorded a chemical reaction while panic selling was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Deforestation and air pollution were both discussed in the meeting.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "A broken pump, therefore a flooded basement.", "cause": "a broken pump", "effect": "a flooded basement", "trigger": "therefore", "source": "template"}
+{"text": "Reduced concentration was reported after the frost in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Drought, therefore crop failure.", "cause": "drought", "effect": "crop failure", "trigger": "therefore", "source": "template"}
+{"text": "Longer commute times because of heavy traffic.", "cause": "heavy traffic", "effect": "longer commute times", "trigger": "because of", "source": "template"}
+{"text": "Fish stock decline because of overfishing.", "cause": "overfishing", "effect": "fish stock decline", "trigger": "because of", "source": "template"}
+{"text": "Reduced concentration because of poor sleep.", "cause": "poor sleep", "effect": "reduced concentration", "trigger": "because of", "source": "template"}
+{"text": "The new policy happened before more car use was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Analysts recorded crop failure while lower grain quality was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Budget cuts produces fewer teachers.", "cause": "budget cuts", "effect": "fewer teachers", "trigger": "produces", "source": "template"}
+{"text": "Cheap credit produces a housing boom.", "cause": "cheap credit", "effect": "a housing boom", "trigger": "produces", "source": "template"}
+{"text": "Lower grain quality because of a late harvest.", "cause": "a late harvest", "effect": "lower grain quality", "trigger": "because of", "source": "template"}
+{"text": "The interest rate hike results in slower housing demand.", "cause": "the interest rate hike", "effect": "slower housing demand", "trigger": "results in", "source": "template"}
+{"text": "A lack of exercise leads to weight gain.", "cause": "a lack of exercise", "effect": "weight gain", "trigger": "leads to", "source": "template"}
+{"text": "A storm happened before a surge in visitors was announced.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Air pollution produces respiratory illness.", "cause": "air pollution", "effect": "respiratory illness", "trigger": "produces", "source": "template"}
+{"text": "The interest rate hike leads to slower housing demand.", "cause": "the interest rate hike", "effect": "slower housing demand", "trigger": "leads to", "source": "template"}
+{"text": "Analysts recorded fish stock decline while a rise in temperature was also measured.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "Because of a broken pump, a flooded basement.", "cause": "a broken pump", "effect": "a flooded basement", "trigger": "because of", "source": "template"}
+{"text": "Algae blooms because of excess fertilizer.", "cause": "excess fertilizer", "effect": "algae blooms", "trigger": "because of", "source": "template"}
+{"text": "Budget cuts leads to fewer teachers.", "cause": "budget cuts", "effect": "fewer teachers", "trigger": "leads to", "source": "template"}
+{"text": "Respiratory illness because of air pollution.", "cause": "air pollution", "effect": "respiratory illness", "trigger": "because of", "source": "template"}
+{"text": "A drop in enrollment was reported after poor sleep in the same week.", "cause": null, "effect": null, "trigger": null, "source": "template"}
+{"text": "The interest rate hike causes slower housing demand.", "cause": "the interest rate hike", "effect": "slower housing demand", "trigger": "causes", "source": "template"}
+{"text": "A bug in the code leads to system crashes.", "cause": "a bug in the code", "effect": "system crashes", "trigger": "leads to", "source": "template"}

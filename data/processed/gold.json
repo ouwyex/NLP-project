@@ -1,0 +1,269 @@
+[
+  {
+    "text": "Drought leads to crop failure.",
+    "relations": [
+      [
+        "drought",
+        "crop failure"
+      ]
+    ]
+  },
+  {
+    "text": "Crop failure causes prices to rise.",
+    "relations": [
+      [
+        "crop failure",
+        "price rise"
+      ]
+    ]
+  },
+  {
+    "text": "Heavy rain causes floods.",
+    "relations": [
+      [
+        "heavy rain",
+        "flood"
+      ]
+    ]
+  },
+  {
+    "text": "Smoking can lead to lung cancer.",
+    "relations": [
+      [
+        "smoking",
+        "lung cancer"
+      ]
+    ]
+  },
+  {
+    "text": "The crop failure was caused by drought.",
+    "relations": [
+      [
+        "drought",
+        "crop failure"
+      ]
+    ]
+  },
+  {
+    "text": "Floods were triggered by heavy rain.",
+    "relations": [
+      [
+        "heavy rain",
+        "flood"
+      ]
+    ]
+  },
+  {
+    "text": "Prices rose because of the crop failure.",
+    "relations": [
+      [
+        "crop failure",
+        "price rise"
+      ]
+    ]
+  },
+  {
+    "text": "Due to drought, crops failed.",
+    "relations": [
+      [
+        "drought",
+        "crop fail"
+      ]
+    ]
+  },
+  {
+    "text": "Crops failed, so prices rose.",
+    "relations": [
+      [
+        "crop fail",
+        "price rise"
+      ]
+    ]
+  },
+  {
+    "text": "Drought and war cause famine.",
+    "relations": [
+      [
+        "drought",
+        "famine"
+      ],
+      [
+        "war",
+        "famine"
+      ]
+    ]
+  },
+  {
+    "text": "Deforestation results in soil erosion.",
+    "relations": [
+      [
+        "deforestation",
+        "soil erosion"
+      ]
+    ]
+  },
+  {
+    "text": "Soil erosion results from deforestation.",
+    "relations": [
+      [
+        "deforestation",
+        "soil erosion"
+      ]
+    ]
+  },
+  {
+    "text": "Pollution causes respiratory diseases.",
+    "relations": [
+      [
+        "pollution",
+        "respiratory disease"
+      ]
+    ]
+  },
+  {
+    "text": "Heavy rain and strong wind caused power outages.",
+    "relations": [
+      [
+        "heavy rain",
+        "power outage"
+      ],
+      [
+        "strong wind",
+        "power outage"
+      ]
+    ]
+  },
+  {
+    "text": "The factory closure led to unemployment.",
+    "relations": [
+      [
+        "factory closure",
+        "unemployment"
+      ]
+    ]
+  },
+  {
+    "text": "Unemployment leads to poverty.",
+    "relations": [
+      [
+        "unemployment",
+        "poverty"
+      ]
+    ]
+  },
+  {
+    "text": "Lack of sleep causes fatigue.",
+    "relations": [
+      [
+        "lack of sleep",
+        "fatigue"
+      ]
+    ]
+  },
+  {
+    "text": "The earthquake triggered a tsunami.",
+    "relations": [
+      [
+        "earthquake",
+        "tsunami"
+      ]
+    ]
+  },
+  {
+    "text": "Inflation was caused by excessive money printing.",
+    "relations": [
+      [
+        "excessive money printing",
+        "inflation"
+      ]
+    ]
+  },
+  {
+    "text": "Global warming causes sea levels to rise.",
+    "relations": [
+      [
+        "global warming",
+        "sea level rise"
+      ]
+    ]
+  },
+  {
+    "text": "Poor diet and lack of exercise lead to obesity.",
+    "relations": [
+      [
+        "poor diet",
+        "obesity"
+      ],
+      [
+        "lack of exercise",
+        "obesity"
+      ]
+    ]
+  },
+  {
+    "text": "Because the dam broke, the village was flooded.",
+    "relations": [
+      [
+        "dam break",
+        "village flood"
+      ]
+    ]
+  },
+  {
+    "text": "The meeting was long.",
+    "relations": []
+  },
+  {
+    "text": "She walked to the store yesterday.",
+    "relations": []
+  },
+  {
+    "text": "Rain does not cause floods.",
+    "relations": []
+  },
+  {
+    "text": "Stress may cause headaches.",
+    "relations": [
+      [
+        "stress",
+        "headache"
+      ]
+    ]
+  },
+  {
+    "text": "The bridge collapsed, so traffic was delayed.",
+    "relations": [
+      [
+        "bridge collapse",
+        "traffic delay"
+      ]
+    ]
+  },
+  {
+    "text": "High taxes lead to reduced consumption.",
+    "relations": [
+      [
+        "high tax",
+        "reduce consumption"
+      ]
+    ]
+  },
+  {
+    "text": "Vaccination prevents disease.",
+    "relations": []
+  },
+  {
+    "text": "Drought leads to crop failure, which causes prices to rise.",
+    "relations": [
+      [
+        "drought",
+        "crop failure"
+      ],
+      [
+        "crop failure",
+        "price rise"
+      ]
+    ]
+  }
+]
+
