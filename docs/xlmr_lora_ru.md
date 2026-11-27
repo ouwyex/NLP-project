@@ -35,4 +35,4 @@ python -m data.prepare.semeval --train data/raw/SemEval2010_task8_training/TRAIN
 
 Положите созданный `kaggle_data/semeval_cause_effect_train.jsonl` рядом с CNC JSONL и включите его в Kaggle Dataset. Ноутбук загрузит его автоматически и включит `doc_id` в разбиение. Используйте только SemEval train; SemEval test добавлять нельзя.
 
-В отчёте вложенного адаптера strict span F1 на его внутреннем test split — около `0.162`. Это готовый для загрузки артефакт, но качество следует считать предварительным; это не оценка на официальном скрытом CNC test set.
+По `models/xlmr_cause_effect_lora/test_metrics.json` strict span F1 на внутреннем test split (639 предложений CNC V2, 955 gold entities) — `0.527` (precision `0.470`, recall `0.600`); partial-match F1 — `0.698`. Лучший checkpoint по dev F1 — `0.546` (`run_card.json`). Это готовый для загрузки артефакт, но качество следует считать предварительным; это не оценка на официальном скрытом CNC test set.

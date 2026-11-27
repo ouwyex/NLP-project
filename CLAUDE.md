@@ -92,6 +92,7 @@ All paths are relative to the repository root.
 - `data/processed/semeval_train.jsonl` (8000 rows) and `semeval_test.jsonl` (2717 rows): binary SemEval-2010 Task 8 (Cause-Effect vs other), with entity markers removed.
 - `data/raw/cache.jsonl`: cache of LLM generation calls (git-ignored).
 - `models/`: checkpoints (`*.pt`, git-ignored) and their `*_metrics.json` files.
+- `docs/metrics_passport.md`: every reported number in the project, with its sample (name, size, split), matching criterion, averaging, dev-vs-held-out status, and the command to reproduce it (CLAUDE.md working rule 4). Check this before quoting a number elsewhere, and add a row here for any new one.
 - `REPORT.md` and `README.md`: report, protocol, and limitations.
 
 ## Commands
