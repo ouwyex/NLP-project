@@ -1,0 +1,49 @@
+{"a": "crop yield", "b": "harvest", "same": true, "kind": "paraphrase"}
+{"a": "crop yield", "b": "урожай", "same": true, "kind": "crosslingual"}
+{"a": "harvest", "b": "урожай", "same": true, "kind": "crosslingual"}
+{"a": "drought", "b": "засуха", "same": true, "kind": "crosslingual"}
+{"a": "economic recession", "b": "economic downturn", "same": true, "kind": "paraphrase"}
+{"a": "unemployment", "b": "joblessness", "same": true, "kind": "paraphrase"}
+{"a": "car", "b": "automobile", "same": true, "kind": "paraphrase"}
+{"a": "global warming", "b": "глобальное потепление", "same": true, "kind": "crosslingual"}
+{"a": "heart disease", "b": "cardiac disease", "same": true, "kind": "paraphrase"}
+{"a": "air pollution", "b": "pollution of the air", "same": true, "kind": "paraphrase"}
+{"a": "traffic jam", "b": "traffic congestion", "same": true, "kind": "paraphrase"}
+{"a": "food prices", "b": "food price", "same": true, "kind": "paraphrase"}
+{"a": "the crop yield", "b": "crop yield", "same": true, "kind": "paraphrase"}
+{"a": "price rise", "b": "price increase", "same": true, "kind": "paraphrase"}
+{"a": "crop failure", "b": "harvest failure", "same": true, "kind": "paraphrase"}
+{"a": "рост цен", "b": "повышение цен", "same": true, "kind": "paraphrase"}
+{"a": "tax", "b": "налог", "same": true, "kind": "crosslingual"}
+{"a": "inflation", "b": "инфляция", "same": true, "kind": "crosslingual"}
+{"a": "water shortage", "b": "нехватка воды", "same": true, "kind": "crosslingual"}
+{"a": "stock market crash", "b": "stock market collapse", "same": true, "kind": "paraphrase"}
+{"a": "deforestation", "b": "forest clearing", "same": true, "kind": "paraphrase"}
+{"a": "poverty", "b": "бедность", "same": true, "kind": "crosslingual"}
+{"a": "flooding", "b": "flood", "same": true, "kind": "paraphrase"}
+{"a": "price increase", "b": "price decrease", "same": false, "kind": "hard_negative"}
+{"a": "price rise", "b": "price fall", "same": false, "kind": "hard_negative"}
+{"a": "rising unemployment", "b": "falling unemployment", "same": false, "kind": "hard_negative"}
+{"a": "crop failure", "b": "crop growth", "same": false, "kind": "hard_negative"}
+{"a": "higher taxes", "b": "lower taxes", "same": false, "kind": "hard_negative"}
+{"a": "profit gain", "b": "profit loss", "same": false, "kind": "hard_negative"}
+{"a": "рост цен", "b": "падение цен", "same": false, "kind": "hard_negative"}
+{"a": "повышение налогов", "b": "снижение налогов", "same": false, "kind": "hard_negative"}
+{"a": "no rain", "b": "rain", "same": false, "kind": "hard_negative"}
+{"a": "economic growth", "b": "economic decline", "same": false, "kind": "hard_negative"}
+{"a": "crop yield", "b": "crop failure", "same": false, "kind": "hard_negative"}
+{"a": "inflation", "b": "deflation", "same": false, "kind": "hard_negative"}
+{"a": "crop yield", "b": "crop price", "same": false, "kind": "related"}
+{"a": "unemployment", "b": "inflation", "same": false, "kind": "related"}
+{"a": "drought", "b": "flood", "same": false, "kind": "related"}
+{"a": "засуха", "b": "наводнение", "same": false, "kind": "related"}
+{"a": "урожай", "b": "цены", "same": false, "kind": "related"}
+{"a": "deforestation", "b": "reforestation", "same": false, "kind": "hard_negative"}
+{"a": "smoking", "b": "lung cancer", "same": false, "kind": "related"}
+{"a": "vaccine", "b": "virus", "same": false, "kind": "related"}
+{"a": "heat", "b": "cold", "same": false, "kind": "hard_negative"}
+{"a": "student", "b": "teacher", "same": false, "kind": "related"}
+{"a": "drought", "b": "stock market", "same": false, "kind": "unrelated"}
+{"a": "car", "b": "river", "same": false, "kind": "unrelated"}
+{"a": "harvest", "b": "interest rate", "same": false, "kind": "unrelated"}
+{"a": "налог", "b": "болезнь", "same": false, "kind": "unrelated"}

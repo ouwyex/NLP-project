@@ -1,0 +1,9 @@
+{
+  "high": 0.81,
+  "low": 0.56,
+  "model": "paraphrase-multilingual-MiniLM-L12-v2",
+  "n_pairs": 49,
+  "merge_f1_in_sample": 0.8571,
+  "target_recall": 0.95,
+  "note": "tuned on data/entity_pairs.jsonl (LLM-drafted labels); in-sample"
+}

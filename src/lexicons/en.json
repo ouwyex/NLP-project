@@ -1,0 +1,26 @@
+{
+  "lang": "en",
+  "description": "Cue words for edge attributes. Entries match a token's lower-cased surface form OR its lemma. Add src/lexicons/<lang>.json (same keys) to support another language.",
+  "increase": [
+    "rise", "increase", "boost", "raise", "grow", "growth", "improve", "improvement",
+    "higher", "more", "greater", "gain", "surge", "soar", "expand", "expansion", "enhance",
+    "strengthen", "accelerate", "escalate", "amplify", "jump", "climb", "hike", "upturn",
+    "rally", "recover", "recovery", "double", "triple"
+  ],
+  "decrease": [
+    "fall", "reduce", "reduction", "decrease", "drop", "decline", "failure", "fail",
+    "shortage", "lower", "less", "fewer", "loss", "cut", "shrink", "slump", "collapse",
+    "plunge", "weaken", "diminish", "lessen", "deficit", "deficiency", "scarcity", "slow",
+    "slowdown", "prevent", "inhibit", "suppress", "curb", "hinder", "alleviate", "mitigate",
+    "ease", "destruction", "damage"
+  ],
+  "particles": {"up": 1, "down": -1},
+  "neutral_pairs": [["rise", "give"]],
+  "negation": ["not", "n't", "never", "cannot", "neither", "nor"],
+  "negation_determiners": ["no"],
+  "negation_nouns": ["evidence", "proof", "indication", "sign", "support"],
+  "hedge": [
+    "may", "might", "could", "possibly", "perhaps", "probably", "potentially", "presumably",
+    "likely", "tend", "seem", "appear"
+  ]
+}
