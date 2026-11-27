@@ -1,0 +1,28 @@
+{
+  "n": 2717,
+  "sentence_level": {
+    "n": 2717,
+    "n_boot": 1000,
+    "confidence": 0.95,
+    "seed": 0,
+    "precision": {
+      "point": 0.7654723127035831,
+      "ci_low": 0.7211538461538461,
+      "ci_high": 0.8131487889273357
+    },
+    "recall": {
+      "point": 0.7164634146341463,
+      "ci_low": 0.6676646706586826,
+      "ci_high": 0.7635782747603834
+    },
+    "f1": {
+      "point": 0.7401574803149606,
+      "ci_low": 0.7033333333333334,
+      "ci_high": 0.779050736497545
+    }
+  },
+  "sample": {
+    "path": "data/processed/semeval_test.jsonl",
+    "n_records": 2717
+  }
+}

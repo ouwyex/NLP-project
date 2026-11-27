@@ -1,0 +1,77 @@
+{
+  "pair_level": {
+    "strict": {
+      "n": 87,
+      "n_boot": 1000,
+      "confidence": 0.95,
+      "seed": 0,
+      "precision": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "recall": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "f1": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      }
+    },
+    "overlap": {
+      "n": 87,
+      "n_boot": 1000,
+      "confidence": 0.95,
+      "seed": 0,
+      "precision": {
+        "point": 0.2,
+        "ci_low": 0.0,
+        "ci_high": 1.0
+      },
+      "recall": {
+        "point": 0.019230769230769232,
+        "ci_low": 0.0,
+        "ci_high": 0.06382978723404255
+      },
+      "f1": {
+        "point": 0.03508771929824562,
+        "ci_low": 0.0,
+        "ci_high": 0.11764705882352941
+      }
+    }
+  },
+  "sentence_level": {
+    "n": 87,
+    "n_boot": 1000,
+    "confidence": 0.95,
+    "seed": 0,
+    "precision": {
+      "point": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    },
+    "recall": {
+      "point": 0.07692307692307693,
+      "ci_low": 0.017857142857142856,
+      "ci_high": 0.16
+    },
+    "f1": {
+      "point": 0.14285714285714288,
+      "ci_low": 0.03508771929824561,
+      "ci_high": 0.2758620689655173
+    }
+  },
+  "sample": {
+    "path": "data/test/en_test.jsonl",
+    "n_records": 87,
+    "n_causal_records": 52,
+    "n_gold_pairs": 52,
+    "n_negated_gold_records": 8,
+    "records_by_lang": {
+      "en": 87
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "pair_level": {
+    "strict": {
+      "n": 90,
+      "n_boot": 1000,
+      "confidence": 0.95,
+      "seed": 0,
+      "precision": {
+        "point": 0.29545454545454547,
+        "ci_low": 0.1568627450980392,
+        "ci_high": 0.43243243243243246
+      },
+      "recall": {
+        "point": 0.23214285714285715,
+        "ci_low": 0.12244897959183673,
+        "ci_high": 0.35294117647058826
+      },
+      "f1": {
+        "point": 0.26,
+        "ci_low": 0.1386138613861386,
+        "ci_high": 0.3870967741935483
+      }
+    },
+    "overlap": {
+      "n": 90,
+      "n_boot": 1000,
+      "confidence": 0.95,
+      "seed": 0,
+      "precision": {
+        "point": 0.7727272727272727,
+        "ci_low": 0.6363636363636364,
+        "ci_high": 0.90625
+      },
+      "recall": {
+        "point": 0.6071428571428571,
+        "ci_low": 0.4807692307692308,
+        "ci_high": 0.7368421052631579
+      },
+      "f1": {
+        "point": 0.68,
+        "ci_low": 0.5542168674698795,
+        "ci_high": 0.7964601769911505
+      }
+    }
+  },
+  "sentence_level": {
+    "n": 90,
+    "n_boot": 1000,
+    "confidence": 0.95,
+    "seed": 0,
+    "precision": {
+      "point": 0.9767441860465116,
+      "ci_low": 0.9230769230769231,
+      "ci_high": 1.0
+    },
+    "recall": {
+      "point": 0.75,
+      "ci_low": 0.625,
+      "ci_high": 0.8653846153846154
+    },
+    "f1": {
+      "point": 0.8484848484848485,
+      "ci_low": 0.7572815533980581,
+      "ci_high": 0.9203539823008848
+    }
+  },
+  "sample": {
+    "path": "data/processed/gold_test.json",
+    "n_records": 90,
+    "n_causal_records": 56,
+    "n_gold_pairs": 56,
+    "n_negated_gold_records": 0,
+    "records_by_lang": {
+      "en": 90
+    }
+  }
+}

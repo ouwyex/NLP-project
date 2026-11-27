@@ -64,6 +64,7 @@ Not implemented yet:
 ### Evaluation
 - `eval/evaluate_extraction.py`: standalone scorer (also reads `.jsonl` gold such as `data/test/ru_test.jsonl`; `--use-adapters [--no-parser]` runs the Russian adapter and lemmatizes non-English gold phrases with it; results `results/ru_rules_parser.json`, `results/ru_rules_marker_only.json`). Input: predicted (cause, effect) pairs and a gold file (optional `lang` field, default `en`). Two criteria: `strict` (identical normalized tokens) and `overlap` (shared tokens / longer phrase >= 0.5 on both cause and effect; formula in the module docstring). Outputs P/R/F1 per criterion and per language, plus sentence-level scores; MLP/BiLSTM classifiers emit no pairs, so their pair-level metrics are `null`. Results go to `results/*.json`; the current baseline on `gold_test.json` is `results/baseline.json`.
 - `src/evaluate.py`: relation-level micro P/R/F1 on `gold.json` (full set, seed-17 20% slice, `verbs only` ablation); `--table`, `--semeval`, `--gold-test` for sentence-level comparisons of rules, MLP, and BiLSTM.
+- `eval/bootstrap_ci.py`: percentile bootstrap CI (default 2000 resamples, 95%) for the P/R/F1 numbers above, by resampling records with replacement; `--method` reuses `eval.evaluate_extraction`'s predictors on a gold file, `--semeval mlp_semeval`/`bilstm_semeval` bootstraps a sentence classifier on `data/processed/semeval_test.jsonl`. Treats records as i.i.d. draws (an approximation, see the module docstring); results in `results/bootstrap_*.json`.
 
 ### Scripts and other files
 - `scripts/tune_entity_thresholds.py`: tunes `high` (max merge F1) and `low` on `data/entity_pairs.jsonl` (49 hand-written pairs, LLM-drafted labels, in-sample); `--write` stores `data/entity_thresholds.json`.
@@ -75,8 +76,8 @@ Not implemented yet:
 - `docs/slides_fixes.md`: slide corrections and future-work list.
 
 ### Tests
-- `tests/`: 348 tests (pytest). `pytest.ini` sets `pythonpath = .` and `testpaths = tests`.
-- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
+- `tests/`: 355 tests (pytest). `pytest.ini` sets `pythonpath = .` and `testpaths = tests`.
+- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
 - Gaps: no direct unit tests for `graph.py`, `reasoning.py`, `generate.py`, `extract.py`, `evaluate.py`, `load_semeval.py`, `make_template_data.py`.
 
 ## Data
@@ -108,7 +109,7 @@ Tests (run the full suite after every change):
 python -m pytest
 ```
 
-Expected result: `348 passed`.
+Expected result: `355 passed`.
 
 CLI:
 
@@ -139,6 +140,8 @@ python -m src.evaluate --semeval
 python -m src.evaluate --gold-test
 python -m eval.evaluate_extraction --method all --data data/processed/gold_test.json --output results/baseline.json
 python -m eval.evaluate_extraction --method rules                 # one method, writes results/rules_gold_test.json
+python -m eval.bootstrap_ci --method rules --data data/processed/gold_test.json   # bootstrap CI, results/bootstrap_rules_gold_test.json
+python -m eval.bootstrap_ci --semeval mlp_semeval                                  # bootstrap CI on SemEval test
 ```
 
 LLM data generation (optional, needs `ANTHROPIC_API_KEY` in the local terminal):
