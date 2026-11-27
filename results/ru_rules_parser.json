@@ -1,0 +1,90 @@
+{
+  "sample": {
+    "path": "data/test/ru_test.jsonl",
+    "n_records": 64,
+    "n_causal_records": 39,
+    "n_gold_pairs": 39,
+    "n_negated_gold_records": 3,
+    "records_by_lang": {
+      "ru": 64
+    }
+  },
+  "criteria": {
+    "strict": "cause and effect token sequences identical after lower-casing and word tokenization",
+    "overlap": "overlap = shared tokens (multiset) / length of the longer phrase; cause and effect must each reach >= 0.5",
+    "counting": "one-to-one matching per record, micro-averaged; sentence level = at least one relation (gold) vs at least one predicted pair / classifier says causal"
+  },
+  "overlap_threshold": 0.5,
+  "use_parser": true,
+  "methods": {
+    "rules": {
+      "kind": "pair",
+      "checkpoint": null,
+      "pair_level": {
+        "overall": {
+          "overlap": {
+            "precision": 0.7692307692307693,
+            "recall": 0.5128205128205128,
+            "f1": 0.6153846153846154,
+            "tp": 20,
+            "fp": 6,
+            "fn": 19
+          },
+          "strict": {
+            "precision": 0.46153846153846156,
+            "recall": 0.3076923076923077,
+            "f1": 0.3692307692307692,
+            "tp": 12,
+            "fp": 14,
+            "fn": 27
+          }
+        },
+        "by_lang": {
+          "ru": {
+            "strict": {
+              "precision": 0.46153846153846156,
+              "recall": 0.3076923076923077,
+              "f1": 0.3692307692307692,
+              "tp": 12,
+              "fp": 14,
+              "fn": 27
+            },
+            "overlap": {
+              "precision": 0.7692307692307693,
+              "recall": 0.5128205128205128,
+              "f1": 0.6153846153846154,
+              "tp": 20,
+              "fp": 6,
+              "fn": 19
+            }
+          }
+        }
+      },
+      "sentence_level": {
+        "overall": {
+          "sentence": {
+            "precision": 1.0,
+            "recall": 0.6410256410256411,
+            "f1": 0.7812500000000001,
+            "tp": 25,
+            "fp": 0,
+            "fn": 14
+          }
+        },
+        "by_lang": {
+          "ru": {
+            "sentence": {
+              "precision": 1.0,
+              "recall": 0.6410256410256411,
+              "f1": 0.7812500000000001,
+              "tp": 25,
+              "fp": 0,
+              "fn": 14
+            }
+          }
+        }
+      }
+    }
+  },
+  "gold_normalization": "non-English gold phrases normalized with the language adapter (lemmas, punctuation / prepositions / conjunctions removed)"
+}

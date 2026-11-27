@@ -1,0 +1,310 @@
+{
+  "sample": {
+    "path": "data/processed/gold_test.json",
+    "n_records": 90,
+    "n_causal_records": 56,
+    "n_gold_pairs": 56,
+    "records_by_lang": {
+      "en": 90
+    }
+  },
+  "criteria": {
+    "strict": "cause and effect token sequences identical after lower-casing and word tokenization",
+    "overlap": "overlap = shared tokens (multiset) / length of the longer phrase; cause and effect must each reach >= 0.5",
+    "counting": "one-to-one matching per record, micro-averaged; sentence level = at least one relation (gold) vs at least one predicted pair / classifier says causal"
+  },
+  "overlap_threshold": 0.5,
+  "methods": {
+    "rules": {
+      "kind": "pair",
+      "checkpoint": null,
+      "pair_level": {
+        "overall": {
+          "overlap": {
+            "precision": 0.5952380952380952,
+            "recall": 0.44642857142857145,
+            "f1": 0.5102040816326531,
+            "tp": 25,
+            "fp": 17,
+            "fn": 31
+          },
+          "strict": {
+            "precision": 0.21428571428571427,
+            "recall": 0.16071428571428573,
+            "f1": 0.1836734693877551,
+            "tp": 9,
+            "fp": 33,
+            "fn": 47
+          }
+        },
+        "by_lang": {
+          "en": {
+            "strict": {
+              "precision": 0.21428571428571427,
+              "recall": 0.16071428571428573,
+              "f1": 0.1836734693877551,
+              "tp": 9,
+              "fp": 33,
+              "fn": 47
+            },
+            "overlap": {
+              "precision": 0.5952380952380952,
+              "recall": 0.44642857142857145,
+              "f1": 0.5102040816326531,
+              "tp": 25,
+              "fp": 17,
+              "fn": 31
+            }
+          }
+        }
+      },
+      "sentence_level": {
+        "overall": {
+          "sentence": {
+            "precision": 0.868421052631579,
+            "recall": 0.5892857142857143,
+            "f1": 0.7021276595744681,
+            "tp": 33,
+            "fp": 5,
+            "fn": 23
+          }
+        },
+        "by_lang": {
+          "en": {
+            "sentence": {
+              "precision": 0.868421052631579,
+              "recall": 0.5892857142857143,
+              "f1": 0.7021276595744681,
+              "tp": 33,
+              "fp": 5,
+              "fn": 23
+            }
+          }
+        }
+      }
+    },
+    "tagger": {
+      "kind": "pair",
+      "checkpoint": "models/tagger.pt",
+      "pair_level": {
+        "overall": {
+          "overlap": {
+            "precision": 0.2,
+            "recall": 0.05357142857142857,
+            "f1": 0.08450704225352113,
+            "tp": 3,
+            "fp": 12,
+            "fn": 53
+          },
+          "strict": {
+            "precision": 0.13333333333333333,
+            "recall": 0.03571428571428571,
+            "f1": 0.05633802816901408,
+            "tp": 2,
+            "fp": 13,
+            "fn": 54
+          }
+        },
+        "by_lang": {
+          "en": {
+            "strict": {
+              "precision": 0.13333333333333333,
+              "recall": 0.03571428571428571,
+              "f1": 0.05633802816901408,
+              "tp": 2,
+              "fp": 13,
+              "fn": 54
+            },
+            "overlap": {
+              "precision": 0.2,
+              "recall": 0.05357142857142857,
+              "f1": 0.08450704225352113,
+              "tp": 3,
+              "fp": 12,
+              "fn": 53
+            }
+          }
+        }
+      },
+      "sentence_level": {
+        "overall": {
+          "sentence": {
+            "precision": 0.8181818181818182,
+            "recall": 0.16071428571428573,
+            "f1": 0.2686567164179105,
+            "tp": 9,
+            "fp": 2,
+            "fn": 47
+          }
+        },
+        "by_lang": {
+          "en": {
+            "sentence": {
+              "precision": 0.8181818181818182,
+              "recall": 0.16071428571428573,
+              "f1": 0.2686567164179105,
+              "tp": 9,
+              "fp": 2,
+              "fn": 47
+            }
+          }
+        }
+      }
+    },
+    "hybrid": {
+      "kind": "pair",
+      "checkpoint": "models/tagger.pt",
+      "pair_level": {
+        "overall": {
+          "overlap": {
+            "precision": 0.5208333333333334,
+            "recall": 0.44642857142857145,
+            "f1": 0.4807692307692308,
+            "tp": 25,
+            "fp": 23,
+            "fn": 31
+          },
+          "strict": {
+            "precision": 0.1875,
+            "recall": 0.16071428571428573,
+            "f1": 0.1730769230769231,
+            "tp": 9,
+            "fp": 39,
+            "fn": 47
+          }
+        },
+        "by_lang": {
+          "en": {
+            "strict": {
+              "precision": 0.1875,
+              "recall": 0.16071428571428573,
+              "f1": 0.1730769230769231,
+              "tp": 9,
+              "fp": 39,
+              "fn": 47
+            },
+            "overlap": {
+              "precision": 0.5208333333333334,
+              "recall": 0.44642857142857145,
+              "f1": 0.4807692307692308,
+              "tp": 25,
+              "fp": 23,
+              "fn": 31
+            }
+          }
+        }
+      },
+      "sentence_level": {
+        "overall": {
+          "sentence": {
+            "precision": 0.8333333333333334,
+            "recall": 0.625,
+            "f1": 0.7142857142857143,
+            "tp": 35,
+            "fp": 7,
+            "fn": 21
+          }
+        },
+        "by_lang": {
+          "en": {
+            "sentence": {
+              "precision": 0.8333333333333334,
+              "recall": 0.625,
+              "f1": 0.7142857142857143,
+              "tp": 35,
+              "fp": 7,
+              "fn": 21
+            }
+          }
+        }
+      }
+    },
+    "mlp_semeval": {
+      "kind": "sentence",
+      "checkpoint": "models/classifier_semeval.pt",
+      "pair_level": null,
+      "sentence_level": {
+        "overall": {
+          "sentence": {
+            "precision": 0.8846153846153846,
+            "recall": 0.4107142857142857,
+            "f1": 0.5609756097560976,
+            "tp": 23,
+            "fp": 3,
+            "fn": 33
+          }
+        },
+        "by_lang": {
+          "en": {
+            "sentence": {
+              "precision": 0.8846153846153846,
+              "recall": 0.4107142857142857,
+              "f1": 0.5609756097560976,
+              "tp": 23,
+              "fp": 3,
+              "fn": 33
+            }
+          }
+        }
+      }
+    },
+    "bilstm_semeval": {
+      "kind": "sentence",
+      "checkpoint": "models/bilstm_semeval.pt",
+      "pair_level": null,
+      "sentence_level": {
+        "overall": {
+          "sentence": {
+            "precision": 0.8260869565217391,
+            "recall": 0.3392857142857143,
+            "f1": 0.4810126582278481,
+            "tp": 19,
+            "fp": 4,
+            "fn": 37
+          }
+        },
+        "by_lang": {
+          "en": {
+            "sentence": {
+              "precision": 0.8260869565217391,
+              "recall": 0.3392857142857143,
+              "f1": 0.4810126582278481,
+              "tp": 19,
+              "fp": 4,
+              "fn": 37
+            }
+          }
+        }
+      }
+    },
+    "mlp_synthetic": {
+      "kind": "sentence",
+      "checkpoint": "models/classifier.pt",
+      "pair_level": null,
+      "sentence_level": {
+        "overall": {
+          "sentence": {
+            "precision": 0.6222222222222222,
+            "recall": 1.0,
+            "f1": 0.7671232876712328,
+            "tp": 56,
+            "fp": 34,
+            "fn": 0
+          }
+        },
+        "by_lang": {
+          "en": {
+            "sentence": {
+              "precision": 0.6222222222222222,
+              "recall": 1.0,
+              "f1": 0.7671232876712328,
+              "tp": 56,
+              "fp": 34,
+              "fn": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

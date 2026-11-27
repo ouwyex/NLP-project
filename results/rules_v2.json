@@ -1,0 +1,87 @@
+{
+  "sample": {
+    "path": "data/processed/gold_test.json",
+    "n_records": 90,
+    "n_causal_records": 56,
+    "n_gold_pairs": 56,
+    "records_by_lang": {
+      "en": 90
+    }
+  },
+  "criteria": {
+    "strict": "cause and effect token sequences identical after lower-casing and word tokenization",
+    "overlap": "overlap = shared tokens (multiset) / length of the longer phrase; cause and effect must each reach >= 0.5",
+    "counting": "one-to-one matching per record, micro-averaged; sentence level = at least one relation (gold) vs at least one predicted pair / classifier says causal"
+  },
+  "overlap_threshold": 0.5,
+  "methods": {
+    "rules": {
+      "kind": "pair",
+      "checkpoint": null,
+      "pair_level": {
+        "overall": {
+          "overlap": {
+            "precision": 0.7727272727272727,
+            "recall": 0.6071428571428571,
+            "f1": 0.68,
+            "tp": 34,
+            "fp": 10,
+            "fn": 22
+          },
+          "strict": {
+            "precision": 0.29545454545454547,
+            "recall": 0.23214285714285715,
+            "f1": 0.26,
+            "tp": 13,
+            "fp": 31,
+            "fn": 43
+          }
+        },
+        "by_lang": {
+          "en": {
+            "strict": {
+              "precision": 0.29545454545454547,
+              "recall": 0.23214285714285715,
+              "f1": 0.26,
+              "tp": 13,
+              "fp": 31,
+              "fn": 43
+            },
+            "overlap": {
+              "precision": 0.7727272727272727,
+              "recall": 0.6071428571428571,
+              "f1": 0.68,
+              "tp": 34,
+              "fp": 10,
+              "fn": 22
+            }
+          }
+        }
+      },
+      "sentence_level": {
+        "overall": {
+          "sentence": {
+            "precision": 0.9767441860465116,
+            "recall": 0.75,
+            "f1": 0.8484848484848485,
+            "tp": 42,
+            "fp": 1,
+            "fn": 14
+          }
+        },
+        "by_lang": {
+          "en": {
+            "sentence": {
+              "precision": 0.9767441860465116,
+              "recall": 0.75,
+              "f1": 0.8484848484848485,
+              "tp": 42,
+              "fp": 1,
+              "fn": 14
+            }
+          }
+        }
+      }
+    }
+  }
+}

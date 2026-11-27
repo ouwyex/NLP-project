@@ -1,0 +1,639 @@
+{
+  "adapter": "models/xlmr_cause_effect_lora",
+  "threshold": 0.7,
+  "threshold_selection": {
+    "sample": "model validation split (CNC news, documents from run_card.json)",
+    "n_sentences": 262,
+    "n_gold_pairs": 358,
+    "criterion": "smallest threshold with hybrid overlap precision >= 0.75 (micro), else max overlap F1",
+    "precision_target": 0.75,
+    "precision_target_met_on_validation": false,
+    "sweep": {
+      "0.3": {
+        "precision": 0.4177,
+        "recall": 0.5531,
+        "f1": 0.476,
+        "tp": 198,
+        "fp": 276,
+        "fn": 160
+      },
+      "0.325": {
+        "precision": 0.4177,
+        "recall": 0.5531,
+        "f1": 0.476,
+        "tp": 198,
+        "fp": 276,
+        "fn": 160
+      },
+      "0.35": {
+        "precision": 0.4177,
+        "recall": 0.5531,
+        "f1": 0.476,
+        "tp": 198,
+        "fp": 276,
+        "fn": 160
+      },
+      "0.375": {
+        "precision": 0.4177,
+        "recall": 0.5531,
+        "f1": 0.476,
+        "tp": 198,
+        "fp": 276,
+        "fn": 160
+      },
+      "0.4": {
+        "precision": 0.4165,
+        "recall": 0.5503,
+        "f1": 0.4741,
+        "tp": 197,
+        "fp": 276,
+        "fn": 161
+      },
+      "0.425": {
+        "precision": 0.4237,
+        "recall": 0.5503,
+        "f1": 0.4787,
+        "tp": 197,
+        "fp": 268,
+        "fn": 161
+      },
+      "0.45": {
+        "precision": 0.4264,
+        "recall": 0.5503,
+        "f1": 0.4805,
+        "tp": 197,
+        "fp": 265,
+        "fn": 161
+      },
+      "0.475": {
+        "precision": 0.4378,
+        "recall": 0.5503,
+        "f1": 0.4876,
+        "tp": 197,
+        "fp": 253,
+        "fn": 161
+      },
+      "0.5": {
+        "precision": 0.4447,
+        "recall": 0.5503,
+        "f1": 0.4919,
+        "tp": 197,
+        "fp": 246,
+        "fn": 161
+      },
+      "0.525": {
+        "precision": 0.4487,
+        "recall": 0.5503,
+        "f1": 0.4944,
+        "tp": 197,
+        "fp": 242,
+        "fn": 161
+      },
+      "0.55": {
+        "precision": 0.455,
+        "recall": 0.5503,
+        "f1": 0.4981,
+        "tp": 197,
+        "fp": 236,
+        "fn": 161
+      },
+      "0.575": {
+        "precision": 0.4665,
+        "recall": 0.5447,
+        "f1": 0.5026,
+        "tp": 195,
+        "fp": 223,
+        "fn": 163
+      },
+      "0.6": {
+        "precision": 0.4898,
+        "recall": 0.5391,
+        "f1": 0.5133,
+        "tp": 193,
+        "fp": 201,
+        "fn": 165
+      },
+      "0.625": {
+        "precision": 0.4961,
+        "recall": 0.5363,
+        "f1": 0.5154,
+        "tp": 192,
+        "fp": 195,
+        "fn": 166
+      },
+      "0.65": {
+        "precision": 0.5013,
+        "recall": 0.5279,
+        "f1": 0.5143,
+        "tp": 189,
+        "fp": 188,
+        "fn": 169
+      },
+      "0.675": {
+        "precision": 0.5152,
+        "recall": 0.5196,
+        "f1": 0.5174,
+        "tp": 186,
+        "fp": 175,
+        "fn": 172
+      },
+      "0.7": {
+        "precision": 0.5382,
+        "recall": 0.5112,
+        "f1": 0.5244,
+        "tp": 183,
+        "fp": 157,
+        "fn": 175
+      },
+      "0.725": {
+        "precision": 0.5491,
+        "recall": 0.5,
+        "f1": 0.5234,
+        "tp": 179,
+        "fp": 147,
+        "fn": 179
+      },
+      "0.75": {
+        "precision": 0.5559,
+        "recall": 0.486,
+        "f1": 0.5186,
+        "tp": 174,
+        "fp": 139,
+        "fn": 184
+      },
+      "0.775": {
+        "precision": 0.5808,
+        "recall": 0.4721,
+        "f1": 0.5208,
+        "tp": 169,
+        "fp": 122,
+        "fn": 189
+      },
+      "0.8": {
+        "precision": 0.6082,
+        "recall": 0.4553,
+        "f1": 0.5208,
+        "tp": 163,
+        "fp": 105,
+        "fn": 195
+      },
+      "0.825": {
+        "precision": 0.6157,
+        "recall": 0.4385,
+        "f1": 0.5122,
+        "tp": 157,
+        "fp": 98,
+        "fn": 201
+      },
+      "0.85": {
+        "precision": 0.6234,
+        "recall": 0.4162,
+        "f1": 0.4992,
+        "tp": 149,
+        "fp": 90,
+        "fn": 209
+      },
+      "0.875": {
+        "precision": 0.6455,
+        "recall": 0.3966,
+        "f1": 0.4913,
+        "tp": 142,
+        "fp": 78,
+        "fn": 216
+      },
+      "0.9": {
+        "precision": 0.6418,
+        "recall": 0.3603,
+        "f1": 0.4615,
+        "tp": 129,
+        "fp": 72,
+        "fn": 229
+      },
+      "0.925": {
+        "precision": 0.648,
+        "recall": 0.324,
+        "f1": 0.432,
+        "tp": 116,
+        "fp": 63,
+        "fn": 242
+      },
+      "0.95": {
+        "precision": 0.6714,
+        "recall": 0.2626,
+        "f1": 0.3775,
+        "tp": 94,
+        "fp": 46,
+        "fn": 264
+      },
+      "0.975": {
+        "precision": 0.6897,
+        "recall": 0.1676,
+        "f1": 0.2697,
+        "tp": 60,
+        "fp": 27,
+        "fn": 298
+      },
+      "1.0": {
+        "precision": 0.2273,
+        "recall": 0.014,
+        "f1": 0.0263,
+        "tp": 5,
+        "fp": 17,
+        "fn": 353
+      }
+    },
+    "note": "this split also picked the checkpoint during training; no ru validation data exists, so the same threshold is used for ru"
+  },
+  "samples": {
+    "en_gold_test": {
+      "path": "data/processed/gold_test.json",
+      "n_sentences": 90,
+      "n_gold_pairs": 56,
+      "diagnostic_hybrid_sweep_overlap_not_used_for_selection": {
+        "0.3": {
+          "precision": 0.5672,
+          "recall": 0.6786,
+          "f1": 0.6179
+        },
+        "0.4": {
+          "precision": 0.5758,
+          "recall": 0.6786,
+          "f1": 0.623
+        },
+        "0.5": {
+          "precision": 0.5968,
+          "recall": 0.6607,
+          "f1": 0.6271
+        },
+        "0.6": {
+          "precision": 0.6271,
+          "recall": 0.6607,
+          "f1": 0.6435
+        },
+        "0.7": {
+          "precision": 0.6667,
+          "recall": 0.6429,
+          "f1": 0.6545
+        },
+        "0.8": {
+          "precision": 0.7292,
+          "recall": 0.625,
+          "f1": 0.6731
+        },
+        "0.9": {
+          "precision": 0.7556,
+          "recall": 0.6071,
+          "f1": 0.6733
+        },
+        "1.0": {
+          "precision": 0.7727,
+          "recall": 0.6071,
+          "f1": 0.68
+        }
+      }
+    },
+    "en_test": {
+      "path": "data/test/en_test.jsonl",
+      "n_sentences": 87,
+      "n_gold_pairs": 52,
+      "diagnostic_hybrid_sweep_overlap_not_used_for_selection": {
+        "0.3": {
+          "precision": 0.0625,
+          "recall": 0.0385,
+          "f1": 0.0476
+        },
+        "0.4": {
+          "precision": 0.0625,
+          "recall": 0.0385,
+          "f1": 0.0476
+        },
+        "0.5": {
+          "precision": 0.0769,
+          "recall": 0.0385,
+          "f1": 0.0513
+        },
+        "0.6": {
+          "precision": 0.1111,
+          "recall": 0.0385,
+          "f1": 0.0571
+        },
+        "0.7": {
+          "precision": 0.1667,
+          "recall": 0.0385,
+          "f1": 0.0625
+        },
+        "0.8": {
+          "precision": 0.1111,
+          "recall": 0.0192,
+          "f1": 0.0328
+        },
+        "0.9": {
+          "precision": 0.1429,
+          "recall": 0.0192,
+          "f1": 0.0339
+        },
+        "1.0": {
+          "precision": 0.2,
+          "recall": 0.0192,
+          "f1": 0.0351
+        }
+      }
+    },
+    "ru_test": {
+      "path": "data/test/ru_test.jsonl",
+      "n_sentences": 64,
+      "n_gold_pairs": 39,
+      "diagnostic_hybrid_sweep_overlap_not_used_for_selection": {
+        "0.3": {
+          "precision": 0.6053,
+          "recall": 0.5897,
+          "f1": 0.5974
+        },
+        "0.4": {
+          "precision": 0.6216,
+          "recall": 0.5897,
+          "f1": 0.6053
+        },
+        "0.5": {
+          "precision": 0.6765,
+          "recall": 0.5897,
+          "f1": 0.6301
+        },
+        "0.6": {
+          "precision": 0.697,
+          "recall": 0.5897,
+          "f1": 0.6389
+        },
+        "0.7": {
+          "precision": 0.6667,
+          "recall": 0.5128,
+          "f1": 0.5797
+        },
+        "0.8": {
+          "precision": 0.7143,
+          "recall": 0.5128,
+          "f1": 0.597
+        },
+        "0.9": {
+          "precision": 0.7692,
+          "recall": 0.5128,
+          "f1": 0.6154
+        },
+        "1.0": {
+          "precision": 0.7692,
+          "recall": 0.5128,
+          "f1": 0.6154
+        }
+      }
+    }
+  },
+  "methods": {
+    "rules_v2": {
+      "en_gold_test": {
+        "overlap": {
+          "precision": 0.7727,
+          "recall": 0.6071,
+          "f1": 0.68,
+          "tp": 34,
+          "fp": 10,
+          "fn": 22
+        },
+        "strict": {
+          "precision": 0.2955,
+          "recall": 0.2321,
+          "f1": 0.26,
+          "tp": 13,
+          "fp": 31,
+          "fn": 43
+        }
+      },
+      "en_test": {
+        "overlap": {
+          "precision": 0.2,
+          "recall": 0.0192,
+          "f1": 0.0351,
+          "tp": 1,
+          "fp": 4,
+          "fn": 51
+        },
+        "strict": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 5,
+          "fn": 52
+        }
+      },
+      "ru_test": {
+        "overlap": {
+          "precision": 0.7692,
+          "recall": 0.5128,
+          "f1": 0.6154,
+          "tp": 20,
+          "fp": 6,
+          "fn": 19
+        },
+        "strict": {
+          "precision": 0.4615,
+          "recall": 0.3077,
+          "f1": 0.3692,
+          "tp": 12,
+          "fp": 14,
+          "fn": 27
+        }
+      }
+    },
+    "model": {
+      "en_gold_test": {
+        "overlap": {
+          "precision": 0.6667,
+          "recall": 0.25,
+          "f1": 0.3636,
+          "tp": 14,
+          "fp": 7,
+          "fn": 42
+        },
+        "strict": {
+          "precision": 0.2381,
+          "recall": 0.0893,
+          "f1": 0.1299,
+          "tp": 5,
+          "fp": 16,
+          "fn": 51
+        }
+      },
+      "en_test": {
+        "overlap": {
+          "precision": 0.2222,
+          "recall": 0.0385,
+          "f1": 0.0656,
+          "tp": 2,
+          "fp": 7,
+          "fn": 50
+        },
+        "strict": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 9,
+          "fn": 52
+        }
+      },
+      "ru_test": {
+        "overlap": {
+          "precision": 0.375,
+          "recall": 0.0769,
+          "f1": 0.1277,
+          "tp": 3,
+          "fp": 5,
+          "fn": 36
+        },
+        "strict": {
+          "precision": 0.125,
+          "recall": 0.0256,
+          "f1": 0.0426,
+          "tp": 1,
+          "fp": 7,
+          "fn": 38
+        }
+      }
+    },
+    "model_no_threshold": {
+      "en_gold_test": {
+        "overlap": {
+          "precision": 0.5952,
+          "recall": 0.4464,
+          "f1": 0.5102,
+          "tp": 25,
+          "fp": 17,
+          "fn": 31
+        },
+        "strict": {
+          "precision": 0.1905,
+          "recall": 0.1429,
+          "f1": 0.1633,
+          "tp": 8,
+          "fp": 34,
+          "fn": 48
+        }
+      },
+      "en_test": {
+        "overlap": {
+          "precision": 0.069,
+          "recall": 0.0385,
+          "f1": 0.0494,
+          "tp": 2,
+          "fp": 27,
+          "fn": 50
+        },
+        "strict": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 29,
+          "fn": 52
+        }
+      },
+      "ru_test": {
+        "overlap": {
+          "precision": 0.4444,
+          "recall": 0.2051,
+          "f1": 0.2807,
+          "tp": 8,
+          "fp": 10,
+          "fn": 31
+        },
+        "strict": {
+          "precision": 0.1111,
+          "recall": 0.0513,
+          "f1": 0.0702,
+          "tp": 2,
+          "fp": 16,
+          "fn": 37
+        }
+      }
+    },
+    "hybrid": {
+      "en_gold_test": {
+        "overlap": {
+          "precision": 0.6667,
+          "recall": 0.6429,
+          "f1": 0.6545,
+          "tp": 36,
+          "fp": 18,
+          "fn": 20
+        },
+        "strict": {
+          "precision": 0.2407,
+          "recall": 0.2321,
+          "f1": 0.2364,
+          "tp": 13,
+          "fp": 41,
+          "fn": 43
+        }
+      },
+      "en_test": {
+        "overlap": {
+          "precision": 0.1667,
+          "recall": 0.0385,
+          "f1": 0.0625,
+          "tp": 2,
+          "fp": 10,
+          "fn": 50
+        },
+        "strict": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 12,
+          "fn": 52
+        }
+      },
+      "ru_test": {
+        "overlap": {
+          "precision": 0.6667,
+          "recall": 0.5128,
+          "f1": 0.5797,
+          "tp": 20,
+          "fp": 10,
+          "fn": 19
+        },
+        "strict": {
+          "precision": 0.4,
+          "recall": 0.3077,
+          "f1": 0.3478,
+          "tp": 12,
+          "fp": 18,
+          "fn": 27
+        }
+      }
+    }
+  },
+  "goal": {
+    "target": "overlap recall >= 0.35 and precision >= 0.75 on en gold_test",
+    "rules_v2": {
+      "precision": 0.7727,
+      "recall": 0.6071,
+      "met": true
+    },
+    "model": {
+      "precision": 0.6667,
+      "recall": 0.25,
+      "met": false
+    },
+    "model_no_threshold": {
+      "precision": 0.5952,
+      "recall": 0.4464,
+      "met": false
+    },
+    "hybrid": {
+      "precision": 0.6667,
+      "recall": 0.6429,
+      "met": false
+    }
+  }
+}
