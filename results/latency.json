@@ -1,0 +1,43 @@
+{
+  "environment": {
+    "platform": "Windows-10-10.0.26100-SP0",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "python": "3.10.0",
+    "torch": "2.14.1+cpu",
+    "device": "cpu",
+    "note": "single-sentence, single-threaded CPU inference; not a batched/GPU throughput number"
+  },
+  "sample": {
+    "path": "data/processed/gold_test.json",
+    "n": 30
+  },
+  "methods": {
+    "rules": {
+      "n": 30,
+      "mean_ms": 7.195853333299358,
+      "median_ms": 6.961450000744662,
+      "p95_ms": 10.536000001593493,
+      "min_ms": 5.616999998892425,
+      "max_ms": 10.751300000265473,
+      "throughput_sentences_per_sec": 138.9689246961752
+    },
+    "tagger": {
+      "n": 30,
+      "mean_ms": 14.172560000224621,
+      "median_ms": 9.716499998830841,
+      "p95_ms": 33.72280000257888,
+      "min_ms": 7.222700001875637,
+      "max_ms": 52.16579999978421,
+      "throughput_sentences_per_sec": 70.55888279775503
+    },
+    "lora": {
+      "n": 30,
+      "mean_ms": 47.20444666648594,
+      "median_ms": 44.74110000046494,
+      "p95_ms": 69.72089999908349,
+      "min_ms": 40.87520000030054,
+      "max_ms": 77.53239999874495,
+      "throughput_sentences_per_sec": 21.184444911838714
+    }
+  }
+}
