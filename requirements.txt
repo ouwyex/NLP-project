@@ -1,3 +1,24 @@
-spacy>=3.7
-networkx>=3.0
-pytest>=8.0
+# Pinned to the versions installed in .venv (Python 3.10, Windows, CPU).
+# Only direct dependencies are pinned; pip resolves their transitive dependencies.
+
+# Core
+spacy==3.8.16
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+networkx==3.4.2
+torch==2.14.1
+datasets==5.2.0
+anthropic==2.12.0
+
+# Russian NLP (spaCy model must match the spaCy 3.8.x minor version)
+ru_core_news_sm @ https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl
+
+# Transformer models, adapters and sentence embeddings
+transformers==5.20.2
+peft==0.21.3
+sentence-transformers==6.3.0
+
+# Attention-map plots
+matplotlib==3.10.9
+
+# Tests
+pytest==9.1.1
