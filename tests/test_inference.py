@@ -158,7 +158,7 @@ def test_result_is_json_serializable_and_formats_a_report():
 def test_run_inference_from_text_applies_polarity_and_hedging():
     result = run_inference("Drought leads to crop failure. Crop failure may cause prices to rise.",
                            "How does drought affect prices?")
-    assert result.sign == NEGATIVE
+    assert result.sign == POSITIVE   # drought raises prices: "failure" in the middle node is not counted twice
     assert result.confidence == pytest.approx(0.6 * 0.9)
     assert result.evidence[0] == ["Drought leads to crop failure."]
 

@@ -35,6 +35,23 @@ def test_two_negative_steps_give_a_positive_total():
     assert result.warnings == []
 
 
+# 1b. The middle node's name carries a decrease cue ("crop failure"): it must not be counted twice.
+#     drought -[-1]-> crop failure (crop goes down) -[+1]-> price rise  =>  drought raises prices
+def test_decrease_cue_in_a_middle_node_name_is_not_counted_twice():
+    graph = graph_of(("drought", "crop failure", -1, NO_EXTRA), ("crop failure", "price rise", 1, NO_EXTRA))
+    assert infer(graph, "drought", "price rise", CONFIG).sign == POSITIVE
+
+
+def test_decrease_cue_in_a_russian_middle_node_name_is_not_counted_twice():
+    graph = graph_of(("засуха", "неурожай", -1, NO_EXTRA), ("неурожай", "рост цена", 1, NO_EXTRA))
+    assert infer(graph, "засуха", "рост цена", CONFIG).sign == POSITIVE
+
+
+def test_cue_in_the_target_name_does_not_change_a_single_edge():
+    graph = graph_of(("drought", "crop failure", -1, NO_EXTRA))
+    assert infer(graph, "drought", "crop failure", CONFIG).sign == NEGATIVE
+
+
 # 2. Three-step chain with three minus signs  =>  minus
 def test_three_negative_steps_give_a_negative_total():
     graph = graph_of(("a", "b", -1, NO_EXTRA), ("b", "c", -1, NO_EXTRA), ("c", "d", -1, NO_EXTRA))

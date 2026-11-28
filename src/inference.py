@@ -3,8 +3,15 @@
 ``infer(graph, source, target, config)`` enumerates the simple paths source -> target of at most
 ``config.max_length`` edges and scores each one:
 
-* sign: product of the edge polarities (+1 / -1). A chain with a polarity-0 edge has sign "unknown".
+* sign: product of the edge polarities (+1 / -1), times the sign of the direction cues in the name
+  of every intermediate node. A chain with a polarity-0 edge has sign "unknown".
   Example: drought -[-1]-> crop yield -[-1]-> price gives drought -[+1]-> price.
+  An edge's polarity is relative to the base quantity of its effect ("causes crop failure" is -1:
+  the crop goes down), but the next edge treats the node as named ("crop failure raises prices" is
+  +1 for more crop failure). Multiplying the raw polarities would count "failure" twice and give
+  drought -[-]-> price rise; the intermediate node's own cue sign (-1 for "crop failure") undoes
+  that, so the chain reads drought -[+]-> price rise. A single edge is unaffected. Node-name cues
+  are looked up in the lexicon of the node's script (Cyrillic -> ru, otherwise en).
 * confidence: product of the edge confidences * decay ** (edges - 1). An edge has confidence 1.0
   (the extractors produce no per-edge score), multiplied by ``hedge_weight`` if it is hedged.
   These are heuristic weights from the config, not calibrated probabilities.
@@ -20,10 +27,13 @@ no chain has a known sign, and "none" when there is no chain at all.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import networkx as nx
+
+from src.lexicon import load_lexicon
 
 POSITIVE, NEGATIVE, UNKNOWN, CONFLICT, NONE = "+", "-", "unknown", "conflict", "none"
 
@@ -113,12 +123,30 @@ class InferenceResult:
         return "\n".join(lines)
 
 
-def _sign(polarities) -> str:
+_WORD_RE = re.compile(r"\w+")
+_CYRILLIC_RE = re.compile(r"[Ѐ-ӿ]")
+
+
+def node_name_sign(node: str) -> int:
+    """Product of the increase (+1) / decrease (-1) cues in a node's own name; 1 if none.
+    "crop failure" -> -1, "price rise" -> +1, "price" -> 1."""
+    lexicon = load_lexicon("ru" if _CYRILLIC_RE.search(node) else "en")
+    sign = 1
+    for word in _WORD_RE.findall(node.lower()):
+        if word in lexicon.decrease:
+            sign = -sign
+    return sign
+
+
+def _sign(polarities, path=()) -> str:
+    """Chain sign; ``path`` (the chain's nodes) supplies the intermediate nodes' name cues."""
     if any(p == 0 for p in polarities):
         return UNKNOWN
     product = 1
     for p in polarities:
         product *= p
+    for node in path[1:-1]:
+        product *= node_name_sign(node)
     return POSITIVE if product > 0 else NEGATIVE
 
 
@@ -164,7 +192,7 @@ def infer(graph, source: str, target: str, config: InferenceConfig | None = None
                     _add_counter(result, (a, b), graph.g[a][b].get("sources", []), path)
             continue
         steps = [_step(graph, a, b, config) for a, b in edges]
-        result.chains.append(Chain(path, _sign([s.polarity for s in steps]),
+        result.chains.append(Chain(path, _sign([s.polarity for s in steps], path),
                                    _confidence(steps, config), steps))
     result.chains.sort(key=lambda c: (-c.confidence, len(c.path), c.path))
 

@@ -48,7 +48,7 @@ Not implemented yet:
 - `src/graph.py`: `CausalGraph` wraps a `networkx.DiGraph`. Each edge keeps all supporting source sentences and the attributes `polarity` (+1 / -1 / 0 unknown), `negated`, `hedged` and `negated_sources`; merge rules for repeated (cause, effect) are in `add_relation` (an assertion wins over a denial, `hedged` needs every source hedged, conflicting polarities become 0). `to_dict` / `from_dict` / `save` / `load` write a versioned JSON (`format: causal-graph`, `version: 2`); older files without the new fields load with defaults. `find_node` tries an exact match, then a unique token-subset match.
 - `src/reasoning.py`: `find_chains` enumerates simple paths between two nodes, shortest first, with per-edge evidence. Negated edges are skipped unless `include_negated=True`.
 - `src/polarity.py`: `analyze(cause_toks, effect_toks)` computes polarity (product of increase/decrease cues in the linking words and the effect phrase; cues in the cause phrase are ignored), `negated` and `hedged`. Scope rules are in the module docstring.
-- `src/inference.py`: `infer(graph, source, target, config)` returns an `InferenceResult` (sign `+`/`-`/`unknown`/`conflict`/`none`, confidence, best path, per-edge evidence, all chains, counter-evidence, warnings). Chain sign is the product of edge polarities (unknown if any is 0); confidence is the product of edge confidences (1.0, or `hedge_weight` 0.6 if hedged) times `decay` (0.9) ** (edges - 1); chains are limited to `max_length` 4 edges. Denied edges are excluded and returned as counter-evidence; opposite known signs and cycles between source and target produce warnings. The weights are heuristic config values, not calibrated. CLI: `--max-length`, `--hedge-weight`, `--decay`, `--config`, `--json`; `pipeline.run_inference` is the API.
+- `src/inference.py`: `infer(graph, source, target, config)` returns an `InferenceResult` (sign `+`/`-`/`unknown`/`conflict`/`none`, confidence, best path, per-edge evidence, all chains, counter-evidence, warnings). Chain sign is the product of edge polarities times the sign of decrease cues in each intermediate node's name (so "drought -> crop failure -> price rise" is +, not - : an edge's polarity is relative to its effect's base quantity, the next edge treats the node as named; see the module docstring; unknown if any polarity is 0); confidence is the product of edge confidences (1.0, or `hedge_weight` 0.6 if hedged) times `decay` (0.9) ** (edges - 1); chains are limited to `max_length` 4 edges. Denied edges are excluded and returned as counter-evidence; opposite known signs and cycles between source and target produce warnings. The weights are heuristic config values, not calibrated. CLI: `--max-length`, `--hedge-weight`, `--decay`, `--config`, `--json`; `pipeline.run_inference` is the API.
 - `src/lexicon.py` and `src/lexicons/en.json`: the cue word lists (increase, decrease, particles, negation, hedge). To add a language, add `src/lexicons/<lang>.json` with the same keys.
 - `src/generate.py`: template answer for the shortest chain, with numbered evidence sentences.
 - `src/nli.py`: lexical-only, offline NLI backend (`verify`, `verify_chain`) that sanity-checks a generated claim against its cited evidence by content-word overlap plus a negation-cue mismatch check; not a trained NLI model and not wired into the CLI/pipeline yet.
@@ -79,7 +79,7 @@ Not implemented yet:
 - `docs/lora_rerun_seed.md`: how to rerun `notebooks/train_xlmr_lora.ipynb` on Kaggle with a different seed (`CAUSAL_SEED` env var, now configurable) to get a second data point on run-to-run variance; needs a GPU, so it is a manual step, not something run from this repo.
 
 ### Tests
-- `tests/`: 362 tests (pytest). `pytest.ini` sets `pythonpath = .` and `testpaths = tests`.
+- `tests/`: 365 tests (pytest). `pytest.ini` sets `pythonpath = .` and `testpaths = tests`.
 - Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), the per-class confusion-matrix math (`test_plot_training_curves.py`), the latency benchmark helpers (`test_benchmark_latency.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
 - Gaps: no direct unit tests for `graph.py`, `reasoning.py`, `generate.py`, `extract.py`, `evaluate.py`, `load_semeval.py`, `make_template_data.py`.
 
@@ -113,7 +113,7 @@ Tests (run the full suite after every change):
 python -m pytest
 ```
 
-Expected result: `362 passed`.
+Expected result: `365 passed`.
 
 CLI:
 

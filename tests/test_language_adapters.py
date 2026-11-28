@@ -227,7 +227,8 @@ def test_pipeline_picks_the_russian_adapter_and_answers_a_multihop_question():
     assert "засуха" in answer and "рост цена" in answer and "Засуха приводит к неурожаю." in answer
     result = run_inference(text, "Как засуха влияет на рост цен?")
     assert result.path == ["засуха", "неурожай", "рост цена"]
-    assert result.sign == "-"        # drought -> crop failure (-1), crop failure -> price rise (+1)
+    # edges -1 and +1, but the middle node "неурожай" is itself a decrease cue: drought raises prices
+    assert result.sign == "+"
 
 
 def test_pipeline_marker_only_flag_and_unsupported_language():
