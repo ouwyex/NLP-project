@@ -60,7 +60,11 @@ reported plainly here rather than only citing the dev number. That attention com
 no-attention on this particular held-out set is itself worth stating in the defense rather than
 hiding behind the aggregate dev F1.
 
-## Kaggle XLM-R + LoRA tagger (Russian cause/effect spans)
+## Kaggle XLM-R + LoRA tagger (English cause/effect spans, Causal News Corpus V2)
+
+Despite the "_ru" in `docs/xlmr_lora_ru.md`'s filename, that only marks the *document* as written
+in Russian — the training data (CNC V2) is English; there is no Russian span-annotated training
+set in this project.
 
 | sample | n | split | metric | value | reproduce |
 |---|---|---|---|---|---|

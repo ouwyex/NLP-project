@@ -1,15 +1,42 @@
 # Text-to-Logic Causal Engine
 
-A hybrid NLP prototype (hand-written rules plus small trained PyTorch models) that extracts explicit cause-and-effect statements from text and answers a question with a short chain of statements and their source sentences.
+A bilingual (English/Russian) NLP prototype — hand-written rules plus small trained PyTorch
+models — that extracts cause-and-effect statements from text, builds a directed graph of them
+with polarity and negation/hedging, and answers a question with a signed, evidence-cited chain of
+reasoning. Graph-RAG retrieval and model-based NLI verification of the answer are the two pieces
+of the original design goal (see `CLAUDE.md`) that are **not** implemented; everything else below
+is.
 
-The system has three interchangeable extraction modes: `rules` (hand-written spaCy rules, the baseline), `model` or `tagger` (a BiLSTM with our own multi-head self-attention, trained in PyTorch to tag cause and effect spans), and `hybrid` (rules first, with the model as fallback for sentences the rules miss). spaCy handles linguistic parsing, NetworkX handles graph search, and answers are rendered from templates. The span tagger (a BiLSTM) is trained on synthetic sentences built from templates (`scripts/make_template_data.py`). Two sentence-level classifiers with learned embeddings, an MLP and a BiLSTM, are trained on the public SemEval-2010 Task 8 data (binary: Cause-Effect or not, `scripts/load_semeval.py`). They answer "does this sentence state a causal relation?" and do not produce cause/effect pairs, so they do not feed the graph. An LLM-based generator (`scripts/generate_data.py`) exists but has not produced valid data yet. No API is used at inference time.
+The system has three interchangeable extraction modes for English: `rules` (hand-written spaCy
+rules, the baseline), `model` or `tagger` (a BiLSTM with our own multi-head self-attention,
+trained in PyTorch to tag cause and effect spans), and `hybrid` (rules first, with the model as
+fallback for sentences the rules miss). An experimental XLM-R + LoRA token tagger
+(`src/model_tagger.py`, trained on Kaggle) is a fourth, separately benchmarked extractor. Russian
+uses a marker-based rule adapter only (no tagger, no hybrid mode); Kazakh is a zero-shot
+experiment only, with no training or evaluation data. spaCy handles linguistic parsing, NetworkX
+handles graph search, `src/entity_resolution.py` merges near-duplicate node phrases by embedding
+similarity, `src/polarity.py` and `src/inference.py` turn edges into a signed, confidence-weighted
+answer, and `src/nli.py` is an offline lexical-overlap sanity check on the generated claim (not a
+trained NLI model). Two sentence-level classifiers with learned embeddings, an MLP and a BiLSTM,
+are trained on the public SemEval-2010 Task 8 data (binary: Cause-Effect or not,
+`scripts/load_semeval.py`). They answer "does this sentence state a causal relation?" and do not
+produce cause/effect pairs, so they do not feed the graph. No API is used at inference time; see
+[docs/metrics_passport.md](docs/metrics_passport.md) for every reported number and
+[CLAUDE.md](CLAUDE.md) for the full module-by-module map.
 
 ## How it works
 
-1. spaCy splits the input into sentences and analyzes their words and grammatical dependencies.
-2. Extraction rules look for supported causal verbs (such as *cause*, *lead*, and *result*) and connectives (such as *because of* and *therefore*). Each extracted relation is represented as `cause -> effect` and keeps its source sentence.
-3. The relations become directed edges in a graph. If a question mentions two graph entities, the system looks for paths from the first to the second.
-4. The answer generator describes the shortest path and prints the sentences that support its edges.
+1. spaCy (or, for Russian, `ru_core_news_sm`) splits the input into sentences and analyzes their
+   words and grammatical dependencies.
+2. Extraction rules look for supported causal verbs (such as *cause*, *lead*, and *result*) and
+   connectives (such as *because of* and *therefore*). Each extracted relation is represented as
+   `cause -> effect`, keeps its source sentence, and is scored for polarity (does the effect go up
+   or down), negation ("does not cause") and hedging ("may cause").
+3. The relations become directed edges in a graph; near-duplicate node phrases ("crop failure" /
+   "failure of the crop") can be merged by `entity_resolution.py`. If a question mentions two graph
+   entities, `src/inference.py` enumerates the chains between them and combines each chain's sign
+   and confidence (denied edges are excluded and kept as counter-evidence).
+4. The answer generator describes the best chain and prints the sentences that support its edges.
 
 For example, the statements “Drought leads to crop failure” and “Crop failure causes prices to rise” form the chain `drought -> crop failure -> price rise`.
 
@@ -19,8 +46,9 @@ For example, the statements “Drought leads to crop failure” and “Crop fail
 - spaCy 3.7 or newer
 - NetworkX 3.0 or newer
 - PyTorch 2.0 or newer (CPU is enough)
-- HuggingFace `datasets` 2.14 or newer (only for downloading SemEval)
-- The spaCy English model `en_core_web_sm` (or another compatible English model)
+- HuggingFace `datasets`, `transformers`, `peft` (SemEval download and the LoRA tagger)
+- `sentence-transformers` (entity resolution's embedding similarity)
+- The spaCy English model `en_core_web_sm`; for Russian, `ru_core_news_sm` (see `requirements.txt` for exact pins)
 
 In PowerShell:
 
@@ -43,9 +71,18 @@ Provide your own text and question:
 
 ```powershell
 python -m src.pipeline --text "Drought leads to crop failure. Crop failure causes prices to rise." --question "How does drought affect prices?"
+python -m src.pipeline --lang ru --text "Засуха привела к неурожаю." --question "Как засуха влияет на неурожай?"   # Russian, rules-only
 ```
 
-The program first prints the extracted relations, then gives an answer based on the shortest path it finds and lists its evidence sentences. If it cannot resolve the question entities or find a path, it reports that instead.
+The program first prints the extracted relations, then gives an answer based on the best path
+`src/inference.py` finds (sign, confidence, evidence) and lists its evidence sentences. If it
+cannot resolve the question entities or find a path, it reports that instead — which happens
+easily in Russian if the question's wording doesn't share a token with the extracted node (node
+matching is lexical, see "What the project can and cannot do" below; e.g. a question using
+"урожай" will not resolve against the extracted node "неурожай").
+
+On Windows, printing Cyrillic output to the default `cp1252` console can raise
+`UnicodeEncodeError`; set `$env:PYTHONIOENCODING = "utf-8"` first, or run `chcp 65001`.
 
 ## Train the neural extractor
 
@@ -69,7 +106,15 @@ python -m src.classifier --semeval --bilstm                           # models\b
 
 Optional LLM data (needs `ANTHROPIC_API_KEY` in your own terminal): `python scripts\generate_data.py --limit 1`. It writes `data/processed/synthetic_llm.jsonl` and does not touch the template data.
 
-Training also runs in Google Colab: see `notebooks/train_colab.ipynb`.
+Training also runs in Google Colab: see `notebooks/train_colab.ipynb`. The XLM-R + LoRA token
+tagger (`models/xlmr_cause_effect_lora/`, an experimental extractor trained on the English Causal
+News Corpus V2 and benchmarked separately from the three above) is trained on Kaggle; see
+[docs/xlmr_lora_ru.md](docs/xlmr_lora_ru.md) and
+[docs/lora_rerun_seed.md](docs/lora_rerun_seed.md) to run or rerun it.
+
+Entity-resolution merge thresholds (`data/entity_thresholds.json`) are tuned with
+`python scripts\tune_entity_thresholds.py --write` on `data/entity_pairs.jsonl` (in-sample, see
+[docs/metrics_passport.md](docs/metrics_passport.md)).
 
 ## Evaluation fixture
 
@@ -88,84 +133,161 @@ python -m src.evaluate --semeval      # MLP and BiLSTM vs rules on the SemEval t
 python -m src.evaluate --gold-test    # rules, MLP and BiLSTM on data/processed/gold_test.json (90 sentences)
 ```
 
-`data/processed/gold_test.json` is a second annotated set (90 sentences, 37.8% without a causal relation) written for this evaluation. It was not used for training, and the extraction rules were not changed to fit it. Sentences were drafted with an LLM assistant; labels have not been independently verified by a second annotator. [TODO автору: просмотреть 15-20 примеров и, если проверил, заменить формулировку на 'spot-checked by the author']. Relation-level scores are exact string matches of cause/effect phrases, so they are strict and mostly measure phrase form; only rules produce pairs.
+`data/processed/gold_test.json` is a second annotated set (90 sentences, 37.8% without a causal relation) written for this evaluation. It was not used for training, and the extraction rules were not changed to fit it (its error analysis *did* inform later rule changes — see `results/error_analysis_baseline.md` / `error_analysis_v2.md` — so later scores on it are not a fully independent estimate). Sentences were drafted with an LLM assistant; **labels have not been independently verified by a second annotator — this is still open**, not resolved by this pass. Relation-level scores are exact-match or overlap matches of cause/effect phrases (see `eval/evaluate_extraction.py`); only rules produce pairs among the built-in extractors.
+
+Bootstrap confidence intervals for all of the above (is a reported number noise or a real effect
+at this sample size?), per-class confusion matrices for the classifiers, CPU latency/throughput,
+and concrete error examples (including the taggers' span-boundary errors) are in
+`eval/bootstrap_ci.py`, `scripts/plot_training_curves.py`, `scripts/benchmark_latency.py`, and
+`results/error_analysis_*.md` respectively — see [docs/metrics_passport.md](docs/metrics_passport.md)
+for the full index with sample/criterion/split for every number.
 
 ## Results
 
-Numbers from `python -m src.evaluate --semeval` and `python -m src.evaluate --gold-test` (sentence level for MLP and BiLSTM).
+This section shows the current highlights; **[docs/metrics_passport.md](docs/metrics_passport.md)
+is the source of truth** for every number, its sample, its criterion, and whether the sample is a
+dev fixture or held out. Numbers below are sentence-level unless stated, reproduced live from
+`python -m src.evaluate --semeval` / `--gold-test`.
 
-SemEval-2010 Task 8 test (2717 sentences, Cause-Effect vs other):
+SemEval-2010 Task 8 test (2717 sentences, held out, Cause-Effect vs other), sentence-level:
+
+| Method | P | R | F1 | 95% bootstrap CI (F1) |
+|---|---|---|---|---|
+| rules | 0.647 | 0.503 | 0.566 | not computed |
+| MLP | 0.765 | 0.716 | 0.740 | [0.70, 0.78] |
+| BiLSTM | 0.667 | 0.829 | 0.739 | [0.70, 0.77] |
+
+`gold_test.json` (90 sentences; dev for the rules, held out for the classifiers), sentence-level:
 
 | Method | P | R | F1 |
 |---|---|---|---|
-| rules | 0.628 | 0.524 | 0.571 |
-| MLP | 0.765 | 0.716 | 0.740 |
-| BiLSTM | 0.667 | 0.829 | 0.739 |
-
-gold_test (90 sentences, causal vs non-causal):
-
-| Method | P | R | F1 |
-|---|---|---|---|
-| rules | 0.868 | 0.589 | 0.702 |
+| rules | 0.977 | 0.750 | 0.848 |
 | MLP | 0.885 | 0.411 | 0.561 |
 | BiLSTM | 0.826 | 0.339 | 0.481 |
 
-Relation level on gold_test (exact string match of cause/effect pairs, rules only): P 0.214, R 0.161, F1 0.184.
+Relation level on `gold_test.json` (cause **and** effect must match, rules only, strict criterion):
+P 0.295, R 0.232, F1 0.260, 95% CI [0.14, 0.39] — wide, because the sample is 90 sentences; see the
+overlap criterion and the en_test/ru_test held-out numbers in the passport before treating any of
+this as a stable estimate.
 
 Notes:
 - On SemEval, MLP and BiLSTM have practically equal F1 (0.740 and 0.739). MLP is more precise (0.765 vs 0.667), BiLSTM more complete (recall 0.829 vs 0.716).
-- Accuracy is left out of the tables because the positive class is rare (328 of 2717 SemEval test sentences).
+- Accuracy is left out of the tables because the positive class is rare (328 of 2717 SemEval test sentences); see `results/confusion/*.json` for the full confusion matrix and not-causal-class F1.
 - On `gold.json` (30 sentences) the rules get F1 = 1.0, but the rules were developed on that file, so this comparison is not fair. The classifiers get F1 0.783 (MLP) and 0.875 (BiLSTM) there.
+- On the held-out `data/test/en_test.jsonl` (87 sentences, a different domain from `gold_test.json`), the rules' pair-level recall is 0.00–0.02 — well short of the project's own recall >= 0.35 target. This is the honest, reported result, not an oversight; see `results/error_analysis_v2.md` and the passport.
 - The MLP and BiLSTM classifiers decide whether a sentence contains a causal relation. They do not identify the cause and the effect.
 
 ## What the project can and cannot do
 
-- In the default `rules` mode it detects only a limited set of explicit English causal constructions implemented in the extraction rules. The `hybrid` mode adds the trained tagger as a fallback for sentences the rules miss.
-- It does not infer unstated causes, use world knowledge, or verify that a stated relation is scientifically true.
-- The graph records what the input text says. A path is a chain of textual claims, not proof of real-world causation.
-- Entity matching is lexical and can fail or become ambiguous when question wording differs from the text.
-- Results depend on spaCy's English parser and the hand-written rules.
-- The trained span tagger is trained only on synthetic data, so its results do not show how it performs on real text.
+- In the default `rules` mode it detects only a limited set of explicit causal constructions implemented in the extraction rules (English: a broader rule set; Russian: markers only). The `hybrid` mode adds the trained BiLSTM tagger as a fallback for English sentences the rules miss; there is no Russian tagger or hybrid mode.
+- It does not infer unstated causes, use world knowledge, or verify that a stated relation is scientifically true. `src/nli.py` only checks lexical overlap between the generated answer and its cited evidence — it is not a semantic entailment check.
+- The graph records what the input text says. A path is a chain of textual claims, not proof of real-world causation. `src/inference.py` attaches a sign and a heuristic confidence to a chain, not a calibrated probability.
+- Entity matching is lexical (exact or embedding-similarity merge of node phrases); it can fail or become ambiguous when question wording differs from the text, especially across languages (e.g. Russian "урожай" vs the extracted node "неурожай" — see the demo caveat above).
+- Results depend on spaCy's parser (English or Russian) and the hand-written rules; the recall shortfall on `en_test` above is the clearest evidence of this.
+- The trained BiLSTM span tagger is trained only on ~240 synthetic template sentences: its dev F1 is 1.00, but its held-out overlap F1 on `gold_test.json` is only 0.09–0.28 (see the passport) — a textbook overfit-to-synthetic-data result, reported as such.
+- The experimental XLM-R + LoRA tagger is trained on the (English) Causal News Corpus V2, not Russian text — despite the "_ru" in `docs/xlmr_lora_ru.md`'s filename, which only marks that *document* as written in Russian; there is no Russian span-annotated training data in this project. It reaches strict span F1 0.527 on its own internal test split — a single run, not yet repeated across seeds (see `docs/lora_rerun_seed.md`), and not an evaluation on the official hidden CNC test set.
 - The SemEval classifiers are trained on news-style sentences from a single dataset with entity markers removed; they tell whether a sentence is causal, not which phrases are the cause and effect.
-- Answers are template-based; there is no trained answer generator, no multilingual support, and no bundled public benchmark.
+- Answers are template-based; there is no trained answer generator, no Graph-RAG retrieval, and no Kazakh training/evaluation data (Kazakh is a zero-shot experiment only).
 
 ## Простое объяснение проекта
 
-Проект читает английский текст и находит явные фразы о причине и следствии, например «Drought leads to crop failure». Основной способ — набор правил на spaCy, которые разбирают грамматику предложения. Найденные пары становятся рёбрами графа: на вопрос система ищет цепочку от одного понятия к другому, например drought → crop failure → price rise, и показывает исходные предложения. Если правила ничего не нашли, гибридный режим использует BiLSTM-тэггер, который выделяет фрагменты причины и следствия; его обучали на шаблонных предложениях. Два классификатора на данных SemEval (MLP и BiLSTM) отвечают только на вопрос, есть ли в предложении причинная связь, и в граф не попадают. На SemEval они находят 72–83% причинных предложений, но не говорят, что именно является причиной. Это учебный прототип, а не система для реальных выводов.
+Проект читает английский или русский текст и находит явные фразы о причине и следствии, например
+«Drought leads to crop failure». Основной способ для английского — набор правил на spaCy, которые
+разбирают грамматику предложения; для русского — похожие правила по маркерам («приводить к»,
+«из-за», «вследствие» и т.п.) без обучаемой модели. Найденные пары становятся рёбрами графа, у
+каждого ребра есть знак (эффект растёт или падает), отрицание («не вызывает») и признак
+неуверенности («может вызывать»). На вопрос система ищет все цепочки от одного понятия к другому,
+например drought → crop failure → price rise, перемножает знаки и уверенность вдоль цепочки и
+показывает исходные предложения. Если правила ничего не нашли, гибридный режим (только для
+английского) использует BiLSTM-тэггер, который выделяет фрагменты причины и следствия; его обучали
+на шаблонных предложениях, и качество на реальном тексте низкое (см. раздел «Results»). Есть
+также экспериментальный теггер на XLM-R + LoRA, обученный на английском корпусе Causal News Corpus
+V2. Два классификатора на данных SemEval (MLP и BiLSTM) отвечают только на вопрос, есть ли в
+предложении причинная связь, и в граф не попадают; на SemEval они находят 72–83% причинных
+предложений, но не говорят, что именно является причиной. Модуль `src/nli.py` — офлайн проверка
+ответа на простое совпадение слов с доказательством, а не настоящая модель логического вывода.
+Graph-RAG-поиск и казахский язык не реализованы (казахский — только zero-shot эксперимент, без
+данных). Это учебный прототип, а не система для реальных выводов.
 
 ## Текст для защиты на английском
 
-Text-to-Logic Causal Engine is a hybrid NLP prototype. Its core is a set of hand-written spaCy rules. They read the grammar of each sentence and find explicit causal statements, such as "Drought leads to crop failure" or "Crop failure causes prices to rise", including connectives like "because of" and "therefore". Each relation becomes a directed edge in a NetworkX graph that keeps its source sentence. For a question, the system searches for a path between the question's entities and answers with the chain: drought, then crop failure, then price rise, citing the two supporting sentences.
+Text-to-Logic Causal Engine is a bilingual (English/Russian) NLP prototype. Its core is a set of
+hand-written spaCy rules. They read the grammar of each sentence and find explicit causal
+statements, such as "Drought leads to crop failure" or "Crop failure causes prices to rise",
+including connectives like "because of" and "therefore", and they score each relation for
+polarity (does the effect increase or decrease), negation, and hedging. Each relation becomes a
+directed edge in a NetworkX graph that keeps its source sentence. For a question, the inference
+engine enumerates the chains between the question's entities, combines each chain's sign and
+confidence, and answers with the best chain — for example drought, then crop failure, then price
+rise — citing the supporting sentences; denied relations are excluded but kept as counter-evidence.
 
-For sentences the rules miss, the hybrid mode falls back to a BiLSTM span tagger built in PyTorch. It has its own multi-head self-attention layer and tags cause and effect spans. It was trained on template-generated sentences, so its quality on real text is not established.
+For English sentences the rules miss, the hybrid mode falls back to a BiLSTM span tagger built in
+PyTorch, with its own multi-head self-attention layer. It was trained on ~240 template-generated
+sentences; its dev F1 is 1.00, but its held-out overlap F1 on an independent 90-sentence test set
+is only 0.09-0.28 — a clear case of overfitting to the synthetic template distribution, reported
+as such rather than hidden behind the dev number. A separate experimental extractor, an XLM-R
+model fine-tuned with LoRA on the English Causal News Corpus V2, reaches strict span F1 0.527 on
+its own internal test split (a single run so far).
 
-The project also includes two sentence-level classifiers, an MLP and a BiLSTM, trained on SemEval-2010 Task 8 to decide whether a sentence states a cause-effect relation. They do not identify which phrase is the cause and which is the effect, so they do not feed the graph.
+The project also includes two sentence-level classifiers, an MLP and a BiLSTM, trained on
+SemEval-2010 Task 8 to decide whether a sentence states a cause-effect relation. They do not
+identify which phrase is the cause and which is the effect, so they do not feed the graph.
 
-The results are reported as measured. On the SemEval test set of 2717 sentences, the rules reach F1 0.571, the MLP 0.740 and the BiLSTM 0.739. On a 90-sentence gold_test set, the rules reach F1 0.702, and the neural classifiers have lower recall. The rules score F1 1.0 on the 30-sentence gold file, but they were developed while looking at that file, so that number is not a fair test. The gold_test labels were drafted with an LLM assistant and have not been independently verified.
+The results are reported as measured, with bootstrap confidence intervals where the sample is
+small. On the SemEval test set of 2717 sentences, the rules reach F1 0.566, the MLP 0.740 (95% CI
+0.70-0.78) and the BiLSTM 0.739 (95% CI 0.70-0.77). On a 90-sentence gold_test set, the rules reach
+sentence-level F1 0.848, and the neural classifiers have lower recall. On a separate, held-out
+87-sentence English test set, however, the rules' relation-level recall drops to 0.00-0.02 — well
+short of our own recall >= 0.35 target, and the honest result to lead with rather than the
+friendlier gold_test number. The rules score F1 1.0 on the 30-sentence gold file, but they were
+developed while looking at that file, so that number is not a fair test. The gold_test labels were
+drafted with an LLM assistant and have not been independently verified by a second annotator —
+that verification is still an open item, not something this pass claims to have resolved.
 
-The limits are clear. The system handles only explicit constructions. It does not infer unstated causes, use world knowledge, or check whether a relation is true. The graph records what the text says, and answers are template-based. Inference runs on CPU and makes no API calls.
+The limits are clear. The system handles only explicit constructions; Russian support is
+rule/marker-based only, with no tagger, no hybrid mode, and no answer templates; Kazakh is a
+zero-shot experiment with no training or evaluation data. It does not infer unstated causes, use
+world knowledge, or check whether a relation is true — the lexical NLI module only checks word
+overlap with the cited evidence, not semantic entailment. Graph-RAG retrieval is not implemented.
+The graph records what the text says, and answers are template-based. Inference runs on CPU and
+makes no API calls.
 
 ## Project structure
 
+See [CLAUDE.md](CLAUDE.md) for the full module-by-module map (what each file does, its guards and
+known gaps); this is a short orientation list.
+
 ```text
-src/preprocess.py  Load spaCy and parse English text
-src/extract.py     Extract explicit cause-effect relations with rules
-src/graph.py       Store relations and supporting sentences in a graph
-src/reasoning.py   Find graph paths between question entities
-src/generate.py    Render a template answer with evidence
-src/spans.py       Tokenization and BIO labels for cause/effect spans
-src/tagger.py      BiLSTM + multi-head attention span tagger (PyTorch)
-src/train_tagger.py Train the tagger on synthetic data (dev split by hash)
-src/extractors.py  Extraction modes: rules, model, hybrid
-src/pipeline.py    Connect the components and provide the command-line demo
-scripts/generate_data.py  Generate synthetic training data with the Anthropic API (only module that calls it)
-notebooks/train_colab.ipynb  Training and evaluation on Google Colab (T4 GPU or CPU)
-src/classifier.py  MLP and BiLSTM sentence classifiers (synthetic and SemEval training)
-scripts/load_semeval.py  Download SemEval-2010 Task 8 and write binary train/test JSONL
-src/evaluate.py    Score extraction against the annotated fixtures; --semeval and --gold-test compare methods
-data/processed/    Annotated fixtures (gold.json, gold_test.json) and generated SemEval/synthetic JSONL
-tests/             Automated checks for extraction and the pipeline
-REPORT.md          Project report, evaluation protocol, and limitations
+src/preprocess.py     Load spaCy (en/ru) and parse text
+src/extract.py        Extract explicit cause-effect relations with rules (English)
+src/extractors.py     Extraction modes: rules, model (tagger), hybrid
+src/languages/        Language adapters: English (wraps the above), Russian (marker rules), script-based detection
+src/graph.py           Store relations, evidence sentences, polarity/negation/hedging in a graph
+src/polarity.py        Score an edge's polarity, negation and hedging from lexicon cues
+src/lexicon.py, src/lexicons/  Per-language cue word lists (increase/decrease/negation/hedge)
+src/entity_resolution.py  Merge near-duplicate graph node phrases (exact + embedding similarity)
+src/reasoning.py       Enumerate graph paths between question entities
+src/inference.py       Combine a chain's sign and confidence; counter-evidence, conflict/cycle warnings
+src/generate.py        Render a template answer with evidence
+src/nli.py             Offline lexical-overlap check of an answer against its cited evidence
+src/spans.py           Tokenization and BIO labels for cause/effect spans
+src/tagger.py          BiLSTM + multi-head attention span tagger (PyTorch)
+src/train_tagger.py    Train the tagger on synthetic data (dev split by hash)
+src/classifier.py      MLP and BiLSTM sentence classifiers (synthetic and SemEval training)
+src/model_tagger.py    Inference wrapper for the XLM-R + LoRA tagger (models/xlmr_cause_effect_lora/)
+src/pipeline.py        Connect the components and provide the command-line demo
+src/evaluate.py        Score extraction against gold.json; --semeval and --gold-test compare methods
+eval/evaluate_extraction.py  Standalone pair/sentence-level scorer (strict/overlap criteria, per language)
+eval/bootstrap_ci.py   Bootstrap confidence intervals for the P/R/F1 numbers above
+scripts/make_template_data.py, load_semeval.py, generate_data.py  Build training data (template / SemEval / optional LLM)
+scripts/tune_entity_thresholds.py  Tune entity-resolution merge thresholds
+scripts/plot_training_curves.py    Training curves and confusion matrices (results/curves, results/confusion)
+scripts/benchmark_latency.py       CPU latency/throughput benchmark (results/latency.json)
+notebooks/train_colab.ipynb, train_xlmr_lora.ipynb  Training on Google Colab / Kaggle
+data/processed/, data/test/  Annotated fixtures and generated SemEval/synthetic/held-out JSONL
+tests/                 Automated checks for every module above and the end-to-end pipeline
+docs/metrics_passport.md   Every reported number, its sample, criterion and dev/held-out status
+REPORT.md              Project report (in Russian), evaluation protocol, and limitations
 ```
 
 

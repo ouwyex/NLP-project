@@ -8,7 +8,7 @@ Training curves (results/curves/*.png)
 - BiLSTM span tagger, with attention (seed 1): train loss and dev F1 per epoch, from
   models/tagger_attn_s1_metrics.json. (The with/without attention comparison already lives in
   results/attention/attention_vs_noattention.json; this is just the loss/F1 curve for one run.)
-- XLM-R + LoRA (Russian cause/effect tagger, Kaggle): train loss (logged every ~99 steps) and
+- XLM-R + LoRA (English cause/effect tagger, Causal News Corpus V2, Kaggle): train loss (logged every ~99 steps) and
   eval loss / eval F1 per epoch, from models/xlmr_cause_effect_lora/training_history.json.
 
 Confusion matrices and per-class P/R/F1 (results/confusion/*.json)
@@ -99,7 +99,7 @@ def plot_lora_curve() -> Path:
     ax2.tick_params(axis="y", labelcolor="tab:blue")
     ax2.set_ylim(0, 1.05)
 
-    plt.title("XLM-R + LoRA (ru cause/effect tagger, Kaggle T4): loss & eval F1")
+    plt.title("XLM-R + LoRA (en cause/effect tagger, CNC V2, Kaggle T4): loss & eval F1")
     fig.tight_layout()
     out = CURVES_DIR / "lora_xlmr.png"
     out.parent.mkdir(parents=True, exist_ok=True)
