@@ -76,6 +76,7 @@ Not implemented yet:
 - `notebooks/train_colab.ipynb`: training and evaluation on Google Colab.
 - `explore.py`: ad-hoc exploration script at the root, not part of the package.
 - `docs/slides_fixes.md`: slide corrections and future-work list.
+- `docs/lora_rerun_seed.md`: how to rerun `notebooks/train_xlmr_lora.ipynb` on Kaggle with a different seed (`CAUSAL_SEED` env var, now configurable) to get a second data point on run-to-run variance; needs a GPU, so it is a manual step, not something run from this repo.
 
 ### Tests
 - `tests/`: 362 tests (pytest). `pytest.ini` sets `pythonpath = .` and `testpaths = tests`.
