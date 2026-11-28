@@ -11,7 +11,8 @@ The system has three interchangeable extraction modes for English: `rules` (hand
 rules, the baseline), `model` or `tagger` (a BiLSTM with our own multi-head self-attention,
 trained in PyTorch to tag cause and effect spans), and `hybrid` (rules first, with the model as
 fallback for sentences the rules miss). An experimental XLM-R + LoRA token tagger
-(`src/model_tagger.py`, trained on Kaggle) is a fourth, separately benchmarked extractor. Russian
+(`src/model_tagger.py`, trained on Kaggle; weights not in git) is a fourth, separately benchmarked
+extractor, with a precision-first rules+LoRA hybrid in `src/hybrid.py`. Russian
 uses a marker-based rule adapter only (no tagger, no hybrid mode); Kazakh is a zero-shot
 experiment only, with no training or evaluation data. spaCy handles linguistic parsing, NetworkX
 handles graph search, `src/entity_resolution.py` merges near-duplicate node phrases by embedding
@@ -50,14 +51,29 @@ For example, the statements “Drought leads to crop failure” and “Crop fail
 - `sentence-transformers` (entity resolution's embedding similarity)
 - The spaCy English model `en_core_web_sm`; for Russian, `ru_core_news_sm` (see `requirements.txt` for exact pins)
 
-In PowerShell:
+In PowerShell (tested with Python 3.10 on Windows, CPU only):
 
 ```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
+py -3.10 -m venv .venv
+.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope Process Bypass
 python -m pip install -r requirements.txt
-python -m spacy download en_core_web_sm
+python -m pytest                    # expected: 385 passed, 1 deselected
 ```
+
+`requirements.txt` installs both spaCy models (`en_core_web_sm`, `ru_core_news_sm`) from their
+GitHub release wheels, so `python -m spacy download en_core_web_sm` is only needed if you skip it.
+
+What needs more than a CPU and the cloned repository:
+
+| step | needs |
+|---|---|
+| `pip install -r requirements.txt` | network (PyPI, GitHub release wheels) |
+| `python -m pytest -m slow`, `--resolve full`, `scripts/tune_entity_thresholds.py` | one-time download of `paraphrase-multilingual-MiniLM-L12-v2` (network) |
+| `python scripts\load_semeval.py`, `scripts/download_semeval_spans.py` | network (Hugging Face `datasets`); the processed SemEval JSONL is already committed |
+| `--extractor tagger`/`hybrid`, `python -m src.evaluate --table`/`--semeval`/`--gold-test`, bootstrap on classifiers | local checkpoints `models/*.pt` (git-ignored): create them with the training commands below |
+| LoRA tagger (`src/model_tagger.py`, `eval/compare_extraction.py`, `lora` in `scripts/benchmark_latency.py`) | the adapter weights `models/xlmr_cause_effect_lora/adapter_model.safetensors` and `tokenizer.json` (git-ignored, from the Kaggle run) plus a one-time `xlm-roberta-base` download |
+| `notebooks/train_xlmr_lora.ipynb` | a Kaggle GPU (T4/P100) |
+| `python scripts\generate_data.py` (without `--dry-run`) | `ANTHROPIC_API_KEY`; never used at inference time |
 
 The default parser is `en_core_web_sm`. To use a different installed spaCy model, set `CAUSAL_ENGINE_SPACY_MODEL` to its name.
 
@@ -107,9 +123,10 @@ python -m src.classifier --semeval --bilstm                           # models\b
 Optional LLM data (needs `ANTHROPIC_API_KEY` in your own terminal): `python scripts\generate_data.py --limit 1`. It writes `data/processed/synthetic_llm.jsonl` and does not touch the template data.
 
 Training also runs in Google Colab: see `notebooks/train_colab.ipynb`. The XLM-R + LoRA token
-tagger (`models/xlmr_cause_effect_lora/`, an experimental extractor trained on the English Causal
-News Corpus V2 and benchmarked separately from the three above) is trained on Kaggle; see
-[docs/xlmr_lora_ru.md](docs/xlmr_lora_ru.md) and
+tagger (`models/xlmr_cause_effect_lora/`, an experimental extractor trained on English data — the
+Causal News Corpus V2 plus SemEval-2010 train Cause-Effect spans — and benchmarked separately from
+the three above) is trained on Kaggle; see [docs/xlmr_lora.md](docs/xlmr_lora.md),
+[kaggle_data/README.md](kaggle_data/README.md) and
 [docs/lora_rerun_seed.md](docs/lora_rerun_seed.md) to run or rerun it.
 
 Entity-resolution merge thresholds (`data/entity_thresholds.json`) are tuned with
@@ -147,7 +164,10 @@ for the full index with sample/criterion/split for every number.
 This section shows the current highlights; **[docs/metrics_passport.md](docs/metrics_passport.md)
 is the source of truth** for every number, its sample, its criterion, and whether the sample is a
 dev fixture or held out. Numbers below are sentence-level unless stated, reproduced live from
-`python -m src.evaluate --semeval` / `--gold-test`.
+`python -m src.evaluate --semeval` / `--gold-test` (console output kept in
+`results/cli_evaluate_output.txt`). Confidence intervals are percentile bootstrap over sentences
+with 1000 resamples (the committed `results/bootstrap_*.json`). `results/SUMMARY.md` is the
+generated table of all result files (`python scripts\make_report.py`).
 
 SemEval-2010 Task 8 test (2717 sentences, held out, Cause-Effect vs other), sentence-level:
 
@@ -159,11 +179,11 @@ SemEval-2010 Task 8 test (2717 sentences, held out, Cause-Effect vs other), sent
 
 `gold_test.json` (90 sentences; dev for the rules, held out for the classifiers), sentence-level:
 
-| Method | P | R | F1 |
-|---|---|---|---|
-| rules | 0.977 | 0.750 | 0.848 |
-| MLP | 0.885 | 0.411 | 0.561 |
-| BiLSTM | 0.826 | 0.339 | 0.481 |
+| Method | P | R | F1 | 95% bootstrap CI (F1) |
+|---|---|---|---|---|
+| rules | 0.977 | 0.750 | 0.848 | [0.76, 0.92] |
+| MLP | 0.885 | 0.411 | 0.561 | not computed |
+| BiLSTM | 0.826 | 0.339 | 0.481 | not computed |
 
 Relation level on `gold_test.json` (cause **and** effect must match, rules only, strict criterion):
 P 0.295, R 0.232, F1 0.260, 95% CI [0.14, 0.39] — wide, because the sample is 90 sentences; see the
@@ -184,9 +204,9 @@ Notes:
 - The graph records what the input text says. A path is a chain of textual claims, not proof of real-world causation. `src/inference.py` attaches a sign and a heuristic confidence to a chain, not a calibrated probability.
 - Entity matching is lexical (exact or embedding-similarity merge of node phrases); it can fail or become ambiguous when question wording differs from the text, especially across languages (e.g. Russian "урожай" vs the extracted node "неурожай" — see the demo caveat above).
 - Results depend on spaCy's parser (English or Russian) and the hand-written rules; the recall shortfall on `en_test` above is the clearest evidence of this.
-- The trained BiLSTM span tagger is trained only on ~240 synthetic template sentences: its dev F1 is 1.00, but its held-out overlap F1 on `gold_test.json` is only 0.09–0.28 (see the passport) — a textbook overfit-to-synthetic-data result, reported as such.
-- The experimental XLM-R + LoRA tagger is trained on the (English) Causal News Corpus V2, not Russian text — despite the "_ru" in `docs/xlmr_lora_ru.md`'s filename, which only marks that *document* as written in Russian; there is no Russian span-annotated training data in this project. It reaches strict span F1 0.527 on its own internal test split — a single run, not yet repeated across seeds (see `docs/lora_rerun_seed.md`), and not an evaluation on the official hidden CNC test set.
-- The SemEval classifiers are trained on news-style sentences from a single dataset with entity markers removed; they tell whether a sentence is causal, not which phrases are the cause and effect.
+- The trained BiLSTM span tagger is trained only on ~240 synthetic template sentences: its dev span F1 is 0.99–1.00, but its held-out overlap F1 on `gold_test.json` is only 0.09–0.28 (see the passport) — a textbook overfit-to-synthetic-data result, reported as such.
+- The experimental XLM-R + LoRA tagger is trained on English data (CNC V2 plus SemEval-2010 train spans), not Russian text; there is no Russian span-annotated training data in this project. It reaches strict span F1 0.527 on its own internal test split (639 sentences: CNC and SemEval-train documents) — a single run, not yet repeated across seeds (see `docs/lora_rerun_seed.md`), and not an evaluation on the official hidden CNC test set. As a pair extractor on the held-out `en_test` its overlap F1 is at most 0.066 (`results/SUMMARY.md`).
+- The SemEval classifiers are trained on general-domain English sentences from a single dataset with entity markers removed; they tell whether a sentence is causal, not which phrases are the cause and effect.
 - Answers are template-based; there is no trained answer generator, no Graph-RAG retrieval, and no Kazakh training/evaluation data (Kazakh is a zero-shot experiment only).
 
 ## Plain-language summary
@@ -201,7 +221,7 @@ drought → crop failure → price rise — multiplies the signs and confidences
 shows the source sentences. If the rules find nothing, the hybrid mode (English only) falls back
 to a BiLSTM tagger that extracts the cause and effect spans; it was trained on template sentences,
 and its quality on real text is low (see "Results"). There is also an experimental XLM-R + LoRA
-tagger, trained on the English Causal News Corpus V2. Two classifiers trained on SemEval data (MLP
+tagger, trained on English data (Causal News Corpus V2 and SemEval train spans). Two classifiers trained on SemEval data (MLP
 and BiLSTM) only answer whether a sentence states a causal relation and do not feed the graph; on
 SemEval they find 72-83% of causal sentences, but do not say what the cause actually is. The
 `src/nli.py` module is an offline check of simple word overlap with the evidence, not a real
@@ -226,8 +246,9 @@ PyTorch, with its own multi-head self-attention layer. It was trained on ~240 te
 sentences; its dev F1 is 1.00, but its held-out overlap F1 on an independent 90-sentence test set
 is only 0.09-0.28 — a clear case of overfitting to the synthetic template distribution, reported
 as such rather than hidden behind the dev number. A separate experimental extractor, an XLM-R
-model fine-tuned with LoRA on the English Causal News Corpus V2, reaches strict span F1 0.527 on
-its own internal test split (a single run so far).
+model fine-tuned with LoRA on English Causal News Corpus V2 and SemEval train spans, reaches
+strict span F1 0.527 on its own internal test split (a single run so far), but adds almost nothing
+on the held-out en_test set.
 
 The project also includes two sentence-level classifiers, an MLP and a BiLSTM, trained on
 SemEval-2010 Task 8 to decide whether a sentence states a cause-effect relation. They do not
@@ -275,19 +296,29 @@ src/tagger.py          BiLSTM + multi-head attention span tagger (PyTorch)
 src/train_tagger.py    Train the tagger on synthetic data (dev split by hash)
 src/classifier.py      MLP and BiLSTM sentence classifiers (synthetic and SemEval training)
 src/model_tagger.py    Inference wrapper for the XLM-R + LoRA tagger (models/xlmr_cause_effect_lora/)
+src/hybrid.py          Precision-first combination of rule pairs and LoRA pairs
 src/pipeline.py        Connect the components and provide the command-line demo
 src/evaluate.py        Score extraction against gold.json; --semeval and --gold-test compare methods
 eval/evaluate_extraction.py  Standalone pair/sentence-level scorer (strict/overlap criteria, per language)
 eval/bootstrap_ci.py   Bootstrap confidence intervals for the P/R/F1 numbers above
+eval/compare_extraction.py  Rules vs LoRA vs hybrid on gold_test / en_test / ru_test
 scripts/make_template_data.py, load_semeval.py, generate_data.py  Build training data (template / SemEval / optional LLM)
 scripts/tune_entity_thresholds.py  Tune entity-resolution merge thresholds
 scripts/plot_training_curves.py    Training curves and confusion matrices (results/curves, results/confusion)
 scripts/benchmark_latency.py       CPU latency/throughput benchmark (results/latency.json)
-notebooks/train_colab.ipynb, train_xlmr_lora.ipynb  Training on Google Colab / Kaggle
+scripts/make_report.py             Build results/SUMMARY.md from results/*.json
+scripts/plot_attention.py          Attention heatmaps (results/attention/)
+scripts/prepare_kaggle_cnc.py, download_semeval_spans.py  Build kaggle_data/ (CNC V2, SemEval train spans)
+scripts/review_test_data.py        Interactive accept/edit/delete review of data/test/*.jsonl
+data/prepare/                      Corpus converters (CNC, SemEval, BIO for XLM-R)
+notebooks/train_colab.ipynb, train_xlmr_lora.ipynb  Training on Google Colab / Kaggle (the Kaggle notebook is generated by build_kaggle_notebook.py)
+kaggle_data/           Training data uploaded to Kaggle for the LoRA tagger
 data/processed/, data/test/  Annotated fixtures and generated SemEval/synthetic/held-out JSONL
 tests/                 Automated checks for every module above and the end-to-end pipeline
+results/               Result JSON, SUMMARY.md (generated), ERRORS.md, error analyses, plots
 docs/metrics_passport.md   Every reported number, its sample, criterion and dev/held-out status
-REPORT.md              Project report (in Russian), evaluation protocol, and limitations
+docs/SUBMISSION_STATUS.md  Open items and blockers at submission time
+REPORT.md              Project report, evaluation protocol, and limitations
 ```
 
 

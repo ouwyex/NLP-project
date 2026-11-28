@@ -55,7 +55,8 @@ metrics are reported as null, never as zero.
 Usage
 -----
     python -m eval.evaluate_extraction --method rules --data data/processed/gold_test.json
-    python -m eval.evaluate_extraction --method all --output results/baseline.json
+    python -m eval.evaluate_extraction --method all          # results/all_gold_test.json
+    (results/baseline.json is a frozen pre-extension snapshot; do not overwrite it.)
     python -m eval.evaluate_extraction --predictions preds.json --data my_gold.json --output results/x.json
 """
 from __future__ import annotations

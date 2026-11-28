@@ -46,10 +46,11 @@ has a BiLSTM with multi-head self-attention (PyTorch, embeddings trained from sc
 can be turned off with a flag); `train_tagger.py` trains the model and selects the epoch on dev.
 `extractors.py` defines three modes: `rules` (baseline), `model`/`tagger`, and `hybrid` (rules
 first, the model only where the rules find nothing). A separate, experimental fourth extractor —
-XLM-R with a LoRA adapter (`src/model_tagger.py`, trained on Kaggle on the English Causal News
-Corpus V2, see `docs/xlmr_lora_ru.md`) — exists alongside it; despite the `_ru` suffix on that
-documentation file's name (which marks only the language of that document), the training data is
-English — there is no Russian tagger in this project.
+XLM-R with a LoRA adapter (`src/model_tagger.py`, trained on Kaggle on English data: Causal News
+Corpus V2 plus SemEval-2010 Task 8 train Cause-Effect spans, see `docs/xlmr_lora.md`) — exists
+alongside it, with a precision-first rules+LoRA hybrid (`src/hybrid.py`,
+`eval/compare_extraction.py`). There is no Russian tagger in this project; on Russian the LoRA
+model is zero-shot.
 
 A generative language model for answers (Seq2Seq), TransE, training on MNLI/e-SNLI, Graph-RAG,
 and model-based NLI verification are not implemented. Answers are still template-based.
@@ -84,14 +85,18 @@ set for entity resolution.
 full set and on a deterministic 20% slice (seed 17). The "verbs only" ablation disables
 connective handling and is compared against the full rule set.
 
-**Training data.** Training uses only synthetic data: `scripts/generate_data.py` asks
-`claude-haiku-5-5` to write sentences in batches of 20 (16 causal, 4 non-causal; 1500 total). Every
-sentence is checked: the cause, effect and marker must appear verbatim in the text. Duplicates and
-texts from `gold.json` are excluded. The synthetic data is not a corpus of natural text, so quality
-on it does not show quality on real data.
+**Training data.** The BiLSTM tagger and the synthetic MLP are trained only on the 300 template
+sentences of `data/processed/synthetic.jsonl` (`scripts/make_template_data.py`). An optional LLM
+generator, `scripts/generate_data.py` (the only module that calls the Anthropic API; data
+generation, never inference), was designed to ask `claude-haiku-5-5` for batches of 20 sentences
+(16 causal, 4 non-causal) with verbatim cause/effect/marker checks and `gold.json` texts excluded,
+but its batches were not valid (see "Concrete figures at submission time" below), so no
+LLM-generated data is used. The synthetic data is not a corpus of natural text, so quality on it
+does not show quality on real data.
 
-**Split.** Train/dev are split deterministically by a hash of the text: 10% dev, 90% train. Dev is
-used only to select the epoch. `gold.json` is never read during training and is used only as a
+**Split.** Train/dev/test are split deterministically by a SHA-1 hash of the text: 80% train, 10%
+dev, 10% synthetic test (`src/train_tagger.py`, `split_of`). Dev is used only to select the
+epoch. `gold.json` is never read during training and is used only as a
 test set by `evaluate`. Caveat: the synthetic sentences come from one generator and can resemble
 each other, so dev is not fully independent of train.
 
@@ -122,15 +127,15 @@ for a fixed 5 epochs, seed 17, with no epoch selection on the test set, and clas
 ## Results of further evaluations
 
 All numbers come from `python -m src.evaluate --semeval` and `python -m src.evaluate --gold-test`;
-sentence level. 95% confidence intervals (bootstrap, `eval/bootstrap_ci.py`, 2000 resamples) are
-given where computed.
+sentence level. 95% confidence intervals (percentile bootstrap over sentences, `eval/bootstrap_ci.py`;
+the committed result files use 1000 resamples, seed 0) are given where computed.
 
 | Sample | Method | P | R | F1 | Acc | 95% CI (F1) |
 |---|---|---|---|---|---|---|
 | SemEval test (2717) | MLP | 0.765 | 0.716 | 0.740 | 0.939 | [0.70, 0.78] |
 | SemEval test (2717) | BiLSTM | 0.667 | 0.829 | 0.739 | 0.929 | [0.70, 0.77] |
 | SemEval test (2717) | rules | 0.647 | 0.503 | 0.566 | 0.907 | not computed |
-| gold_test (90) | rules | 0.977 | 0.750 | 0.848 | 0.833 | not computed |
+| gold_test (90) | rules | 0.977 | 0.750 | 0.848 | 0.833 | [0.76, 0.92] |
 | gold_test (90) | MLP | 0.885 | 0.411 | 0.561 | 0.600 | not computed |
 | gold_test (90) | BiLSTM | 0.826 | 0.339 | 0.481 | 0.544 | not computed |
 
@@ -143,8 +148,12 @@ interval is wide precisely because of the sample size); overlap criterion (>=50%
 each side): F1 0.68, 95% CI [0.55, 0.80]. **The main honest result, not gold_test**: on the
 separate held-out set `data/test/en_test.jsonl` (87 sentences, never used while developing the
 rules), pair-level recall drops to 0.00-0.02 — the stated target (recall >= 0.35 at
-precision >= 0.75) is not met. On Russian `data/test/ru_test.jsonl` (64 sentences, marker rules
-only): strict F1 0.37 [0.21, 0.53], overlap F1 0.62 [0.46, 0.76].
+precision >= 0.75) is not met. On Russian `data/test/ru_test.jsonl` (64 sentences, 39 gold pairs,
+held out, marker rules with the spaCy parser): strict F1 0.37 [0.21, 0.53], overlap F1 0.62
+[0.46, 0.76]; the parser-free marker-only fallback scores higher on the same set (strict 0.52,
+overlap 0.74, no CI computed). This is a 64-sentence set of explicit-marker sentences, so it shows
+that the Russian marker rules work on such sentences, not that the system handles Russian text in
+general.
 
 The classifiers were trained on SemEval and were not tuned on `gold_test`; on SemEval BiLSTM and
 MLP are nearly equal in F1, on `gold_test` both trail rules in recall. Per-class confusion matrix
@@ -163,8 +172,10 @@ class dominates the sample), and the causal-class F1 is around 0.74.
 - The trained BiLSTM tagger overfits to the synthetic data: dev F1 1.00, but held-out overlap F1
   on `gold_test.json` is only 0.09-0.28 (depending on seed and on whether attention is on; slightly
   higher without attention), see `docs/metrics_passport.md` and `results/error_analysis_model.md`.
-- The experimental XLM-R+LoRA tagger (trained on the English CNC V2, not Russian — see
-  "Architecture") mostly errs on span boundaries rather than missing relations outright: concrete
+- The experimental XLM-R+LoRA tagger (trained on English CNC V2 + SemEval train spans, not
+  Russian — see "Architecture") reaches strict span F1 0.527 on its own internal test split (a
+  single run, seed 42), but as a pair extractor on the held-out `en_test` its overlap F1 is at most
+  0.066 (`results/SUMMARY.md`). It mostly errs on span boundaries rather than missing relations outright: concrete
   examples and an error taxonomy are in `results/error_analysis_model.md`.
 - Answer quality is only automatically checked by verifying that a path exists in the graph and
   that every edge has a source sentence (see the tests), plus the lexical, not semantic, check in
@@ -174,19 +185,24 @@ class dominates the sample), and the causal-class F1 is around 0.74.
   created on purpose. Graph-RAG is not implemented.
 - There is no causal corpus beyond CNC V2 and SemEval, no check of scientific truth for a
   relation, and no API dependency at inference time.
+- Data licenses: CNC V2 is CC0-1.0 (its repository's `LICENSE`). The Hugging Face copy of
+  SemEval-2010 Task 8 used here states no license, so the terms for redistributing
+  `data/processed/semeval_*.jsonl` and `kaggle_data/semeval_cause_effect_train.jsonl` are unclear
+  (open item).
 
 ## Implemented / not implemented
 
 **Implemented:** spaCy NLP parsing (en/ru); extraction rules (English: a broader rule set;
 Russian: markers only); a trained BiLSTM+attention tagger (PyTorch) on synthetic data; an
-experimental XLM-R+LoRA tagger (CNC V2, English); the rules/model/hybrid modes (English) plus
+experimental XLM-R+LoRA tagger (CNC V2 + SemEval train, English); the rules/model/hybrid modes (English) plus
 en/ru language adapters; polarity, negation and hedging on graph edges; entity resolution (exact
 match plus embedding-based merging); `src/inference.py` — a signed, confidence-weighted result
 over chains with counter-evidence and conflict/cycle warnings; an offline lexical NLI check
 (`src/nli.py`); template answers; a CLI demo; evaluation, ablations and bootstrap confidence
 intervals; training curves and confusion matrices; CPU latency/throughput benchmarks; error
-analysis (rules and taggers separately); data generation via the API; 385 tests; Colab and Kaggle
-notebooks.
+analysis (rules and taggers separately, plus one reproduced error per component in
+`results/ERRORS.md`); an LLM data-generation script (its output is not used, see below); 385 tests
+plus 1 slow test; Colab and Kaggle notebooks.
 
 **Not implemented:** Graph-RAG retrieval over the graph; model-based NLI verification (only a
 lexical backend exists); a Seq2Seq answer generator; TransE; Kazakh support (a zero-shot
@@ -200,10 +216,11 @@ annotator for `gold_test.json`; multiple seeds for the LoRA tagger (a single run
 **Concrete figures at submission time.** The synthetic set `synthetic.jsonl` (300 sentences, 240
 causal and 60 negative) is built from templates (`scripts/make_template_data.py`, field
 `"source": "template"`). Generation via Claude did not produce valid batches: the response was
-truncated by `max_tokens` (see the run history), so LLM-generated data was not used in training.
+truncated by `max_tokens` (no log of that run is kept in the repository; `data/raw/cache.jsonl` is empty), so LLM-generated data was not used in training.
 The template data is simpler than real text and gives inflated numbers on the synthetic test set.
 
-**Split.** 80/10/10 by a hash of the text (seed 17): train, dev (epoch selection), synthetic test.
+**Split.** 80/10/10 by a SHA-1 hash of the text (training seed 17): train, dev (epoch selection),
+synthetic test.
 `gold.json` is an external test set; no training was ever done on it.
 
 **Results** (from `python -m src.evaluate --table`, every number computed by that command):
@@ -227,7 +244,9 @@ of 5, dev F1 0.889.
 
 ## Next steps
 
-Priorities, ordered by dependence on external resources:
+The open items and blockers at submission time, with their reasons, are collected in
+[docs/SUBMISSION_STATUS.md](docs/SUBMISSION_STATUS.md). Priorities, ordered by dependence on
+external resources:
 
 1. **No external resources needed (can be done now):** a second annotator for `gold_test.json`;
    human-verified question labels for Graph-RAG, otherwise it stays an unverified LLM draft;

@@ -62,12 +62,18 @@ Not implemented yet:
 - `entity_resolution.py` keeps its own Russian stub (a test pins it); it is not wired to `RussianAdapter`.
 
 ### Evaluation
-- `eval/evaluate_extraction.py`: standalone scorer (also reads `.jsonl` gold such as `data/test/ru_test.jsonl`; `--use-adapters [--no-parser]` runs the Russian adapter and lemmatizes non-English gold phrases with it; results `results/ru_rules_parser.json`, `results/ru_rules_marker_only.json`). Input: predicted (cause, effect) pairs and a gold file (optional `lang` field, default `en`). Two criteria: `strict` (identical normalized tokens) and `overlap` (shared tokens / longer phrase >= 0.5 on both cause and effect; formula in the module docstring). Outputs P/R/F1 per criterion and per language, plus sentence-level scores; MLP/BiLSTM classifiers emit no pairs, so their pair-level metrics are `null`. Results go to `results/*.json`; the current baseline on `gold_test.json` is `results/baseline.json`.
+- `eval/evaluate_extraction.py`: standalone scorer (also reads `.jsonl` gold such as `data/test/ru_test.jsonl`; `--use-adapters [--no-parser]` runs the Russian adapter and lemmatizes non-English gold phrases with it; results `results/ru_rules_parser.json`, `results/ru_rules_marker_only.json`). Input: predicted (cause, effect) pairs and a gold file (optional `lang` field, default `en`). Two criteria: `strict` (identical normalized tokens) and `overlap` (shared tokens / longer phrase >= 0.5 on both cause and effect; formula in the module docstring). Outputs P/R/F1 per criterion and per language, plus sentence-level scores; MLP/BiLSTM classifiers emit no pairs, so their pair-level metrics are `null`. Results go to `results/*.json` (default `results/<method>_<sample>.json`). On `gold_test.json`, `results/baseline.json` is the frozen snapshot from before the rule extension and `results/after_rule_extension.json` an intermediate one (neither is reproducible from the current rules, never overwrite them); `results/rules_v2.json` is the current rules result.
 - `src/evaluate.py`: relation-level micro P/R/F1 on `gold.json` (full set, seed-17 20% slice, `verbs only` ablation); `--table`, `--semeval`, `--gold-test` for sentence-level comparisons of rules, MLP, and BiLSTM.
-- `eval/bootstrap_ci.py`: percentile bootstrap CI (default 2000 resamples, 95%) for the P/R/F1 numbers above, by resampling records with replacement; `--method` reuses `eval.evaluate_extraction`'s predictors on a gold file, `--semeval mlp_semeval`/`bilstm_semeval` bootstraps a sentence classifier on `data/processed/semeval_test.jsonl`. Treats records as i.i.d. draws (an approximation, see the module docstring); results in `results/bootstrap_*.json`.
+- `eval/compare_extraction.py`: rules vs the XLM-R+LoRA tagger vs the precision-first hybrid (`src/hybrid.py`: rule pairs kept, model pairs added only above a confidence threshold and when no rule pair overlaps) on en `gold_test`, `en_test`, `ru_test`; the threshold is tuned only on the model's validation split. Needs the local LoRA weights. Result `results/extraction_comparison.json` (`extraction_comparison_old_model.json` is an earlier version, not cited).
+- `src/model_tagger.py`: inference wrapper (`ModelTagger`) for the XLM-R+LoRA adapter in `models/xlmr_cause_effect_lora/`; only metadata is in git, the weights are git-ignored. See `docs/xlmr_lora.md`.
+- `results/cli_evaluate_output.txt`: console output of the `src.evaluate` commands, the trace for numbers that are only printed (rules on SemEval, `--table`).
+- `eval/bootstrap_ci.py`: percentile bootstrap CI (default 2000 resamples, 95%; every committed `results/bootstrap_*.json` was made with `--n-boot 1000`, so pass that to reproduce them exactly) for the P/R/F1 numbers above, by resampling records with replacement; `--method` reuses `eval.evaluate_extraction`'s predictors on a gold file, `--semeval mlp_semeval`/`bilstm_semeval` bootstraps a sentence classifier on `data/processed/semeval_test.jsonl`. Treats records as i.i.d. draws (an approximation, see the module docstring); results in `results/bootstrap_*.json`.
 
 ### Scripts and other files
-- `scripts/tune_entity_thresholds.py`: tunes `high` (max merge F1) and `low` on `data/entity_pairs.jsonl` (49 hand-written pairs, LLM-drafted labels, in-sample); `--write` stores `data/entity_thresholds.json`.
+- `scripts/tune_entity_thresholds.py`: tunes `high` (max merge F1) and `low` on `data/entity_pairs.jsonl` (49 hand-written pairs, LLM-drafted labels, in-sample); `--write` stores `data/entity_thresholds.json`. Open item: the current script prints high 0.50 / low 0.50 / F1 0.868, not the committed 0.81 / 0.56 / 0.857; do not `--write` without deciding this (see `docs/SUBMISSION_STATUS.md`).
+- `scripts/prepare_kaggle_cnc.py`, `scripts/download_semeval_spans.py`, `data/prepare/` (`common.py` schema, `causal_news.py`, `semeval.py`, `bio.py`; README in the folder): build the span-annotated training data in `kaggle_data/` (CNC V2 train/dev, SemEval train only) for the LoRA tagger.
+- `scripts/review_test_data.py`: interactive accept/edit/delete review of `data/test/en_test.jsonl` and `ru_test.jsonl`.
+- `scripts/plot_attention.py`: attention heatmaps of the BiLSTM+attention tagger (`results/attention/attention_map_*.png`).
 - `scripts/make_template_data.py`: writes `data/processed/synthetic.jsonl`.
 - `scripts/load_semeval.py`: downloads SemEval-2010 Task 8 via `datasets` and writes binary JSONL.
 - `scripts/generate_data.py`: the only module that calls the Anthropic API (data generation, not inference). Supports `--dry-run`, `--limit`, `--budget`.
@@ -76,14 +82,18 @@ Not implemented yet:
 - `scripts/make_report.py`: builds `results/SUMMARY.md` from `results/*.json` (extraction method x sample x criterion with bootstrap CIs, attention vs no attention, classifiers with per-class F1, Graph-RAG, NLI, latency); copies numbers without recomputing, and writes "not measured" for any missing result file. Rerun it after changing a result.
 - `results/ERRORS.md`: five reproduced system errors, one per component (extraction, entity matching, polarity, classifier, lexical NLI), each with input, output, expected output, cause and fix.
 - `notebooks/train_colab.ipynb`: training and evaluation on Google Colab.
+- `notebooks/train_xlmr_lora.ipynb`: XLM-R+LoRA training on Kaggle (GPU). It is generated by `notebooks/build_kaggle_notebook.py`; edit the builder and rerun it, never the notebook by hand.
 - `explore.py`: ad-hoc exploration script at the root, not part of the package.
 - `docs/slides_fixes.md`: slide corrections and future-work list.
+- `docs/xlmr_lora.md`: the XLM-R+LoRA tagger: training data (CNC V2 + SemEval train spans), committed run settings, how to evaluate and run it on Kaggle.
+- `docs/SUBMISSION_STATUS.md`: open items and blockers at submission time, each with its reason.
 - `docs/lora_rerun_seed.md`: how to rerun `notebooks/train_xlmr_lora.ipynb` on Kaggle with a different seed (`CAUSAL_SEED` env var, now configurable) to get a second data point on run-to-run variance; needs a GPU, so it is a manual step, not something run from this repo.
 
 ### Tests
 - `tests/`: 385 tests (pytest) plus 1 `slow` test deselected by default (`pytest -m slow`, loads the real embedding model). `pytest.ini` sets `pythonpath = .`, `testpaths = tests`, and registers the `slow` marker.
 - Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), the per-class confusion-matrix math (`test_plot_training_curves.py`), the latency benchmark helpers (`test_benchmark_latency.py`), the report builder (`test_make_report.py`), the RAG question schema (`test_rag_questions.py`), end-to-end scenarios text -> answer -> lexical NLI check for en/ru, unsupported language, empty text, uncertain entities, no path, denial, missing tagger checkpoint (`test_end_to_end.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
-- Gaps: no direct unit tests for `graph.py`, `reasoning.py`, `generate.py`, `extract.py`, `evaluate.py`, `load_semeval.py`, `make_template_data.py`.
+- Gaps: no dedicated test file for `graph.py` (covered by `test_edge_attributes.py`), `reasoning.py` and `generate.py` (covered only through pipeline/end-to-end tests), `scripts/load_semeval.py` (only `strip_markers`), `scripts/make_template_data.py`, `src/model_tagger.py` beyond its helpers (no weights in CI), `scripts/review_test_data.py`.
+- A clean checkout without `models/*.pt` passes the same suite (verified 2026-11-28).
 
 ## Data
 
@@ -93,6 +103,9 @@ All paths are relative to the repository root.
 - `data/processed/gold_test.json`: 90 sentences, 37.8% without a causal relation. Written for evaluation, labels drafted with an LLM assistant and not independently verified by a second annotator. Never used for training. Its error analysis (`results/error_analysis_baseline.md`, `results/error_analysis_v2.md`) informed the rule extension, so scores on it after that change are no longer an independent held-out estimate; compare `results/baseline.json` with `results/after_rule_extension.json` with that in mind. `results/error_analysis_model.md` covers the LoRA/BiLSTM taggers' span-boundary errors on their own held-out predictions instead.
 - `data/processed/synthetic.jsonl`: 300 template sentences (240 causal, 60 non-causal). Training data for the tagger and the synthetic classifier. Fields: `text`, `cause`, `effect`, `trigger`, `source`.
 - `data/processed/semeval_train.jsonl` (8000 rows) and `semeval_test.jsonl` (2717 rows): binary SemEval-2010 Task 8 (Cause-Effect vs other), with entity markers removed.
+- `data/test/en_test.jsonl` (87 sentences, 52 gold pairs) and `data/test/ru_test.jsonl` (64 sentences, 39 gold pairs): held-out sets, never used to write or tune a rule. Fields `text`, `lang`, `doc_id`, `cause`, `effect`, `polarity`, `negated`, `hedged`, `verified`.
+- `data/entity_pairs.jsonl` and `data/entity_thresholds.json`: entity-resolution tuning pairs (49, LLM-drafted labels) and the thresholds in use.
+- `kaggle_data/`: LoRA training data (CNC V2 relations and negatives, SemEval train spans); README in the folder. CNC V2 is CC0-1.0; the SemEval copy states no license (open item).
 - `data/test/rag_questions.jsonl`: 36 LLM-drafted Graph-RAG questions (25 en, 11 ru; 15/12/4 one/two/three-hop, 5 without an answer) with gold chains built from the en_test/ru_test gold annotations and text, not from the system's graph. Every row is `"verified": false`; report no number on it until a person checks it. Card: `docs/rag_questions.md`.
 - `data/raw/cache.jsonl`: cache of LLM generation calls (git-ignored).
 - `models/`: checkpoints (`*.pt`, git-ignored) and their `*_metrics.json` files.
@@ -101,13 +114,12 @@ All paths are relative to the repository root.
 
 ## Commands
 
-Setup (PowerShell):
+Setup (PowerShell; `requirements.txt` already installs both spaCy models from their release wheels):
 
 ```powershell
-py -m venv .venv
+py -3.10 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m spacy download en_core_web_sm
 ```
 
 Tests (run the full suite after every change):
@@ -145,10 +157,11 @@ python -m src.evaluate --extractor hybrid
 python -m src.evaluate --table
 python -m src.evaluate --semeval
 python -m src.evaluate --gold-test
-python -m eval.evaluate_extraction --method all --data data/processed/gold_test.json --output results/baseline.json
-python -m eval.evaluate_extraction --method rules                 # one method, writes results/rules_gold_test.json
-python -m eval.bootstrap_ci --method rules --data data/processed/gold_test.json   # bootstrap CI, results/bootstrap_rules_gold_test.json
-python -m eval.bootstrap_ci --semeval mlp_semeval                                  # bootstrap CI on SemEval test
+python -m eval.evaluate_extraction --method all --data data/processed/gold_test.json   # results/all_gold_test.json; never write to results/baseline.json (frozen snapshot)
+python -m eval.evaluate_extraction --method rules --output results/rules_v2.json   # current rules on gold_test
+python -m eval.bootstrap_ci --method rules --data data/processed/gold_test.json --n-boot 1000   # results/bootstrap_rules_gold_test.json
+python -m eval.bootstrap_ci --semeval mlp_semeval --n-boot 1000                                  # bootstrap CI on SemEval test
+python scripts\make_report.py                                                                     # regenerate results/SUMMARY.md
 ```
 
 LLM data generation (optional, needs `ANTHROPIC_API_KEY` in the local terminal):
