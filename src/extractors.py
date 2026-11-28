@@ -6,6 +6,7 @@ hybrid : rules first; the model is used only for sentences where the rules find 
 """
 from __future__ import annotations
 
+import warnings
 from functools import lru_cache
 from pathlib import Path
 
@@ -126,6 +127,10 @@ def extract_relations_full(doc, mode: str = "rules", model_path: str | Path = DE
     if mode == "tagger":
         mode = "model"
     model = vocab = None
+    if mode == "hybrid" and not Path(model_path).exists():
+        # hybrid is rules first; without a tagger checkpoint it degrades to rules instead of failing
+        warnings.warn(f"tagger checkpoint {model_path} not found; hybrid mode falls back to rules only")
+        mode = "rules"
     if mode != "rules":
         model, vocab = _load(str(model_path))
     use_rules = mode in ("rules", "hybrid")

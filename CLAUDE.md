@@ -33,7 +33,7 @@ Not implemented yet:
 ### Extraction rules
 - `src/preprocess.py`: loads the spaCy pipeline (`en_core_web_sm`, overridable with `CAUSAL_ENGINE_SPACY_MODEL`).
 - `src/extract.py`: rule-based extraction. `verb_relations` matches dependency patterns around `CAUSE_VERBS` (cause, lead, trigger, result, contribute, drive, produce, ..., plus `give rise to`); `clause_relations` matches connectives (`because of`, `due to`, `owing to`, `as a result of`, fronted `thanks to`, `so`, `therefore`, ...); `cross_sentence_relations` links adjacent sentences joined by `As a result,` / `Consequently,` / `Therefore,`; `phrase` normalizes spans to lemma strings. New patterns must stay conservative: prefer a missed pair to a false one, and add guards (negation, person subjects, infinitive `due to`, spatial `lead to`).
-- `src/extractors.py`: the three extraction modes `rules`, `model` (alias `tagger`), and `hybrid` (rules first, tagger only for sentences where rules find nothing). `extract_relations_full` returns `Relation` objects with edge attributes; `extract_triples` / `extract_pairs` (used by evaluation) return `(cause, effect, sentence)` triples / pairs and drop denied relations.
+- `src/extractors.py`: the three extraction modes `rules`, `model` (alias `tagger`), and `hybrid` (rules first, tagger only for sentences where rules find nothing); `hybrid` without a tagger checkpoint warns and falls back to rules, `model`/`tagger` raise `FileNotFoundError`. `extract_relations_full` returns `Relation` objects with edge attributes; `extract_triples` / `extract_pairs` (used by evaluation) return `(cause, effect, sentence)` triples / pairs and drop denied relations.
 
 ### BiLSTM span tagger
 - `src/spans.py`: BIO tags `O, B-C, I-C, B-E, I-E`; regex tokenizer; `make_tags` (align verbatim spans) and `decode`.
@@ -79,8 +79,8 @@ Not implemented yet:
 - `docs/lora_rerun_seed.md`: how to rerun `notebooks/train_xlmr_lora.ipynb` on Kaggle with a different seed (`CAUSAL_SEED` env var, now configurable) to get a second data point on run-to-run variance; needs a GPU, so it is a manual step, not something run from this repo.
 
 ### Tests
-- `tests/`: 365 tests (pytest). `pytest.ini` sets `pythonpath = .` and `testpaths = tests`.
-- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), the per-class confusion-matrix math (`test_plot_training_curves.py`), the latency benchmark helpers (`test_benchmark_latency.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
+- `tests/`: 377 tests (pytest) plus 1 `slow` test deselected by default (`pytest -m slow`, loads the real embedding model). `pytest.ini` sets `pythonpath = .`, `testpaths = tests`, and registers the `slow` marker.
+- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), the per-class confusion-matrix math (`test_plot_training_curves.py`), the latency benchmark helpers (`test_benchmark_latency.py`), end-to-end scenarios text -> answer -> lexical NLI check for en/ru, unsupported language, empty text, uncertain entities, no path, denial, missing tagger checkpoint (`test_end_to_end.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
 - Gaps: no direct unit tests for `graph.py`, `reasoning.py`, `generate.py`, `extract.py`, `evaluate.py`, `load_semeval.py`, `make_template_data.py`.
 
 ## Data
@@ -113,7 +113,7 @@ Tests (run the full suite after every change):
 python -m pytest
 ```
 
-Expected result: `365 passed`.
+Expected result: `377 passed, 1 deselected`.
 
 CLI:
 
