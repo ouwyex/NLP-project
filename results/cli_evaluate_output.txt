@@ -1,0 +1,49 @@
+# Console output of the src.evaluate commands
+#
+# Captured on 2026-11-28 from a clean checkout of commit c34fb0c with the local checkpoints
+# (models/*.pt, git-ignored). These commands print but do not write a result file, so this log is
+# the trace for the numbers they produce (rules on SemEval, the --table rows). Rerun the command
+# to reproduce; see docs/metrics_passport.md for each number's sample and criterion.
+
+$ python -m src.evaluate
+Extractor: rules
+All (30): P=1.00 R=1.00 F1=1.00 (tp=30, fp=0, fn=0)
+Held-out (6): P=1.00 R=1.00 F1=1.00 (tp=6, fp=0, fn=0)
+Ablation, verbs only (30): P=1.00 R=0.83 F1=0.91 (tp=25, fp=0, fn=5)
+Remaining examples: 24. Seed=17; this fixture is not a benchmark.
+
+$ python -m src.evaluate --table
+method                        evaluated on                  P      R     F1  notes
+relation extraction: rules    gold (30)                 1.000  1.000  1.000  tp=30 fp=0 fn=0
+relation extraction: tagger   gold (30)                 0.375  0.200  0.261  tp=6 fp=10 fn=24
+relation extraction: hybrid   gold (30)                 1.000  1.000  1.000  tp=30 fp=0 fn=0
+span tagger (BIO)             synthetic test (27)       0.977  1.000  0.988  tp=42 fp=1 fn=0
+causal classifier (MLP)       synthetic test (27)       0.778  1.000  0.875  acc=0.778
+causal classifier (MLP)       gold (30)                 0.867  1.000  0.929  acc=0.867
+
+$ python -m src.evaluate --semeval
+
+semeval_test (n=2717), sentence-level:
+  method            P      R     F1    acc
+  mlp           0.765  0.716  0.740  0.939
+  bilstm        0.667  0.829  0.739  0.929
+  rules         0.647  0.503  0.566  0.907
+
+gold (n=30), sentence-level:
+  method            P      R     F1    acc
+  mlp           0.900  0.692  0.783  0.667
+  bilstm        0.955  0.808  0.875  0.800
+  rules         1.000  1.000  1.000  1.000
+
+$ python -m src.evaluate --gold-test
+
+gold_test (n=90, causal=56, non-causal=34)
+sentence level:
+  method            P      R     F1    acc
+  rules         0.977  0.750  0.848  0.833
+  mlp           0.885  0.411  0.561  0.600
+  bilstm        0.826  0.339  0.481  0.544
+relation level (cause, effect pairs, exact match):
+  method            P      R     F1  tp fp fn
+  rules         0.295  0.232  0.260  13 31 43
+  mlp / bilstm: n/a (sentence classifiers, no pairs)
