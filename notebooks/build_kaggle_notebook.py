@@ -21,19 +21,19 @@ def code(source: str) -> None:
     })
 
 
-md("""# XLM-R + LoRA: извлечение причин и следствий
+md("""# XLM-R + LoRA: cause and effect extraction
 
-Ноутбук обучает токен-классификатор на CNC V2 и сохраняет LoRA-адаптер, который можно загрузить через `src/model_tagger.py`.
+This notebook trains a token classifier on CNC V2 and saves a LoRA adapter that `src/model_tagger.py` can load.
 
-Протокол: опубликованные файлы `train.jsonl` и `validation.jsonl` и необязательный `semeval_cause_effect_train.jsonl` объединяются, затем данные делятся на **train / validation / test по `doc_id`**. Одинаковые предложения также остаются в одном split. Validation выбирает лучший чекпойнт; test используется только после обучения. Официальный скрытый test CNC V2 сюда не включён.
+Protocol: the published `train.jsonl` and `validation.jsonl` files and the optional `semeval_cause_effect_train.jsonl` are merged, then split into **train / validation / test by `doc_id`**. Identical sentences also stay in the same split. Validation selects the best checkpoint; test is used only after training. The official hidden CNC V2 test set is not included.
 
-Аннотации `cause_span` и `effect_span` — символьные полуинтервалы `[start, end)` в исходном `sentence`. BIO-разметка назначается словам и знакам пунктуации; последующие XLM-R субтокены не участвуют в loss. Слова, одновременно размеченные как CAUSE и EFFECT, исключаются.
+The `cause_span` and `effect_span` annotations are half-open character ranges `[start, end)` in the original `sentence`. BIO tags are assigned to words and punctuation marks; non-initial XLM-R subtokens are excluded from the loss. Words labeled both CAUSE and EFFECT are excluded.
 
-Перед запуском подключите Kaggle dataset с `train.jsonl` и `validation.jsonl`. Путь можно задать через `CAUSAL_DATA_DIR`; локально ноутбук также находит `kaggle_data/`.
+Before running, attach a Kaggle dataset with `train.jsonl` and `validation.jsonl`. The path can be set with `CAUSAL_DATA_DIR`; locally the notebook also finds `kaggle_data/`.
 """)
 
-md("## 0. Установка и воспроизводимая конфигурация")
-code("""# Kaggle обычно уже содержит PyTorch. Ограничиваем основные версии, чтобы API Trainer оставался совместимым.
+md("## 0. Installation and reproducible configuration")
+code("""# Kaggle usually ships PyTorch already. Major versions are bounded so that the Trainer API stays compatible.
 %pip -q install "transformers>=4.46,<6" "peft>=0.13,<1" "datasets>=2.14,<6" "seqeval>=1.2,<2" accelerate
 """)
 
@@ -75,7 +75,7 @@ DEFAULT_WORK_DIR = Path("/kaggle/working") if Path("/kaggle/working").is_dir() e
 WORK_DIR = Path(os.environ.get("CAUSAL_WORK_DIR", str(DEFAULT_WORK_DIR)))
 OUT_DIR = WORK_DIR / "xlmr_cause_effect_lora"
 MAX_LENGTH = 256
-SEED = 42
+SEED = int(os.environ.get("CAUSAL_SEED", "42"))
 RUN_ID = os.environ.get("CAUSAL_RUN_ID", "default")
 CHECKPOINT_DIR = WORK_DIR / f"xlmr_checkpoints_{RUN_ID}"
 SPLIT = (0.70, 0.15, 0.15)  # train / validation / test; assigned by document groups
@@ -111,7 +111,7 @@ print("Device", torch.cuda.get_device_name(0) if torch.cuda.is_available() else 
 print("LoRA target modules:", LORA_TARGET_MODULES)
 """)
 
-md("## 1. Загрузка и проверка данных")
+md("## 1. Loading and checking the data")
 code("""def resolve_data_dir(configured: Path) -> Path:
     candidates = [configured, Path("kaggle_data"), Path.cwd() / "kaggle_data"]
     for candidate in candidates:
@@ -201,7 +201,7 @@ print(f"Pooled {len(raw_rows):,} relation rows into {len(sentences):,} unique se
 print(f"Document ids: {len({d for e in sentences for d in e['doc_ids']}):,}")
 """)
 
-md("## 2. BIO-метки и разбиение без утечки")
+md("## 2. BIO labels and a leak-free split")
 code("""def assign_splits(examples):
     # Documents sharing an exact sentence are joined into one component too.
     parent = {}
@@ -346,7 +346,7 @@ for name, examples in splits.items():
     print(f"{name:10s}: truncated sentences={truncated:,}; conflicting words ignored={conflicts:,}")
 """)
 
-md("## 3. Модель и обучение")
+md("## 3. Model and training")
 code(r"""base_model = AutoModelForTokenClassification.from_pretrained(
     MODEL_NAME,
     num_labels=len(LABELS),
@@ -476,7 +476,7 @@ validation_frequency = {
 print("Validation predicted tag frequencies:", validation_frequency)
 """)
 
-md("## 4. Однократная оценка на отложенном test")
+md("## 4. One-time evaluation on the held-out test split")
 code(r"""def decode_spans(tags):
     spans, active, start = [], None, None
     for i, tag in enumerate(list(tags) + ["O"]):
@@ -562,7 +562,7 @@ print(classification_report(gold_eval, pred_eval, mode="strict", scheme=IOB2, di
 print("Partial span overlap:", test_metrics["partial"])
 """)
 
-md("## 5. Ошибки и примеры")
+md("## 5. Errors and examples")
 code(r"""def classify_errors(gold_tags, pred_tags):
     gold_spans, pred_spans = decode_spans(gold_tags), decode_spans(pred_tags)
     used_gold, used_pred, matched_categories = set(), set(), {}
@@ -634,7 +634,7 @@ for key, examples in error_examples.items():
         print(" ", example["sentence"])
 """)
 
-md("## 6. Кривые обучения и таблица результатов")
+md("## 6. Training curves and results table")
 code(r"""epoch_rows = {}
 for row in training_history:
     if "epoch" not in row:
@@ -664,7 +664,7 @@ print("Selected checkpoint summary:", {
 })
 """)
 
-md("## 7. Демонстрация на новых предложениях")
+md("## 7. Demo on new sentences")
 code("""@torch.inference_mode()
 def predict_sentence(text):
     tokens = [(m.group(), m.start(), m.end()) for m in TOKEN_RE.finditer(text)]
@@ -705,7 +705,7 @@ for sentence in (
     predict_sentence(sentence)
 """)
 
-md("## 8. Сохранение адаптера и отчёта")
+md("## 8. Saving the adapter and the report")
 code(r"""OUT_DIR.mkdir(parents=True, exist_ok=True)
 trainer.model.save_pretrained(OUT_DIR)
 tokenizer.save_pretrained(OUT_DIR)
@@ -773,9 +773,9 @@ print("Adapter and report:", OUT_DIR)
 print("Downloadable archive:", archive_path)
 """)
 
-md("""### Загрузка проекта
+md("""### Loading into the project
 
-Скопируйте распакованную папку адаптера в `models/xlmr_cause_effect_lora/`, затем:
+Copy the unpacked adapter folder to `models/xlmr_cause_effect_lora/`, then:
 
 ```python
 from src.model_tagger import ModelTagger
@@ -784,7 +784,7 @@ tagger = ModelTagger("models/xlmr_cause_effect_lora")
 print(tagger.extract_pairs("Rising interest rates led to a decline in housing sales."))
 ```
 
-Архив содержит LoRA-адаптер, tokenizer, `run_card.json`, метрики и предсказания test split. Результат test относится только к этому документному разбиению CNC train/dev; это не оценка на официальном скрытом test CNC.
+The archive contains the LoRA adapter, the tokenizer, `run_card.json`, the metrics and the test-split predictions. The test result applies only to this document-level split of CNC train/dev; it is not an evaluation on the official hidden CNC test set.
 """)
 
 
