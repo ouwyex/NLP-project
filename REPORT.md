@@ -185,7 +185,7 @@ match plus embedding-based merging); `src/inference.py` — a signed, confidence
 over chains with counter-evidence and conflict/cycle warnings; an offline lexical NLI check
 (`src/nli.py`); template answers; a CLI demo; evaluation, ablations and bootstrap confidence
 intervals; training curves and confusion matrices; CPU latency/throughput benchmarks; error
-analysis (rules and taggers separately); data generation via the API; 381 tests; Colab and Kaggle
+analysis (rules and taggers separately); data generation via the API; 385 tests; Colab and Kaggle
 notebooks.
 
 **Not implemented:** Graph-RAG retrieval over the graph; model-based NLI verification (only a

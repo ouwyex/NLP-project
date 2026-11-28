@@ -81,8 +81,8 @@ Not implemented yet:
 - `docs/lora_rerun_seed.md`: how to rerun `notebooks/train_xlmr_lora.ipynb` on Kaggle with a different seed (`CAUSAL_SEED` env var, now configurable) to get a second data point on run-to-run variance; needs a GPU, so it is a manual step, not something run from this repo.
 
 ### Tests
-- `tests/`: 381 tests (pytest) plus 1 `slow` test deselected by default (`pytest -m slow`, loads the real embedding model). `pytest.ini` sets `pythonpath = .`, `testpaths = tests`, and registers the `slow` marker.
-- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), the per-class confusion-matrix math (`test_plot_training_curves.py`), the latency benchmark helpers (`test_benchmark_latency.py`), the report builder (`test_make_report.py`), end-to-end scenarios text -> answer -> lexical NLI check for en/ru, unsupported language, empty text, uncertain entities, no path, denial, missing tagger checkpoint (`test_end_to_end.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
+- `tests/`: 385 tests (pytest) plus 1 `slow` test deselected by default (`pytest -m slow`, loads the real embedding model). `pytest.ini` sets `pythonpath = .`, `testpaths = tests`, and registers the `slow` marker.
+- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), the per-class confusion-matrix math (`test_plot_training_curves.py`), the latency benchmark helpers (`test_benchmark_latency.py`), the report builder (`test_make_report.py`), the RAG question schema (`test_rag_questions.py`), end-to-end scenarios text -> answer -> lexical NLI check for en/ru, unsupported language, empty text, uncertain entities, no path, denial, missing tagger checkpoint (`test_end_to_end.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
 - Gaps: no direct unit tests for `graph.py`, `reasoning.py`, `generate.py`, `extract.py`, `evaluate.py`, `load_semeval.py`, `make_template_data.py`.
 
 ## Data
@@ -93,6 +93,7 @@ All paths are relative to the repository root.
 - `data/processed/gold_test.json`: 90 sentences, 37.8% without a causal relation. Written for evaluation, labels drafted with an LLM assistant and not independently verified by a second annotator. Never used for training. Its error analysis (`results/error_analysis_baseline.md`, `results/error_analysis_v2.md`) informed the rule extension, so scores on it after that change are no longer an independent held-out estimate; compare `results/baseline.json` with `results/after_rule_extension.json` with that in mind. `results/error_analysis_model.md` covers the LoRA/BiLSTM taggers' span-boundary errors on their own held-out predictions instead.
 - `data/processed/synthetic.jsonl`: 300 template sentences (240 causal, 60 non-causal). Training data for the tagger and the synthetic classifier. Fields: `text`, `cause`, `effect`, `trigger`, `source`.
 - `data/processed/semeval_train.jsonl` (8000 rows) and `semeval_test.jsonl` (2717 rows): binary SemEval-2010 Task 8 (Cause-Effect vs other), with entity markers removed.
+- `data/test/rag_questions.jsonl`: 36 LLM-drafted Graph-RAG questions (25 en, 11 ru; 15/12/4 one/two/three-hop, 5 without an answer) with gold chains built from the en_test/ru_test gold annotations and text, not from the system's graph. Every row is `"verified": false`; report no number on it until a person checks it. Card: `docs/rag_questions.md`.
 - `data/raw/cache.jsonl`: cache of LLM generation calls (git-ignored).
 - `models/`: checkpoints (`*.pt`, git-ignored) and their `*_metrics.json` files.
 - `docs/metrics_passport.md`: every reported number in the project, with its sample (name, size, split), matching criterion, averaging, dev-vs-held-out status, and the command to reproduce it (CLAUDE.md working rule 4). Check this before quoting a number elsewhere, and add a row here for any new one.
@@ -115,7 +116,7 @@ Tests (run the full suite after every change):
 python -m pytest
 ```
 
-Expected result: `381 passed, 1 deselected`.
+Expected result: `385 passed, 1 deselected`.
 
 CLI:
 
