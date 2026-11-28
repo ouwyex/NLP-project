@@ -189,27 +189,27 @@ Notes:
 - The SemEval classifiers are trained on news-style sentences from a single dataset with entity markers removed; they tell whether a sentence is causal, not which phrases are the cause and effect.
 - Answers are template-based; there is no trained answer generator, no Graph-RAG retrieval, and no Kazakh training/evaluation data (Kazakh is a zero-shot experiment only).
 
-## Простое объяснение проекта
+## Plain-language summary
 
-Проект читает английский или русский текст и находит явные фразы о причине и следствии, например
-«Drought leads to crop failure». Основной способ для английского — набор правил на spaCy, которые
-разбирают грамматику предложения; для русского — похожие правила по маркерам («приводить к»,
-«из-за», «вследствие» и т.п.) без обучаемой модели. Найденные пары становятся рёбрами графа, у
-каждого ребра есть знак (эффект растёт или падает), отрицание («не вызывает») и признак
-неуверенности («может вызывать»). На вопрос система ищет все цепочки от одного понятия к другому,
-например drought → crop failure → price rise, перемножает знаки и уверенность вдоль цепочки и
-показывает исходные предложения. Если правила ничего не нашли, гибридный режим (только для
-английского) использует BiLSTM-тэггер, который выделяет фрагменты причины и следствия; его обучали
-на шаблонных предложениях, и качество на реальном тексте низкое (см. раздел «Results»). Есть
-также экспериментальный теггер на XLM-R + LoRA, обученный на английском корпусе Causal News Corpus
-V2. Два классификатора на данных SemEval (MLP и BiLSTM) отвечают только на вопрос, есть ли в
-предложении причинная связь, и в граф не попадают; на SemEval они находят 72–83% причинных
-предложений, но не говорят, что именно является причиной. Модуль `src/nli.py` — офлайн проверка
-ответа на простое совпадение слов с доказательством, а не настоящая модель логического вывода.
-Graph-RAG-поиск и казахский язык не реализованы (казахский — только zero-shot эксперимент, без
-данных). Это учебный прототип, а не система для реальных выводов.
+The project reads English or Russian text and finds explicit cause-and-effect phrases, such as
+"Drought leads to crop failure." For English, the main method is a set of spaCy rules that parse
+each sentence's grammar; for Russian, similar marker-based rules ("приводить к", "из-за",
+"вследствие", etc.), with no trained model. Found pairs become edges in a graph; each edge carries
+a sign (does the effect go up or down), negation ("does not cause"), and a hedge flag ("may
+cause"). For a question, the system searches for every chain from one concept to another — e.g.
+drought → crop failure → price rise — multiplies the signs and confidences along the chain, and
+shows the source sentences. If the rules find nothing, the hybrid mode (English only) falls back
+to a BiLSTM tagger that extracts the cause and effect spans; it was trained on template sentences,
+and its quality on real text is low (see "Results"). There is also an experimental XLM-R + LoRA
+tagger, trained on the English Causal News Corpus V2. Two classifiers trained on SemEval data (MLP
+and BiLSTM) only answer whether a sentence states a causal relation and do not feed the graph; on
+SemEval they find 72-83% of causal sentences, but do not say what the cause actually is. The
+`src/nli.py` module is an offline check of simple word overlap with the evidence, not a real
+entailment model. Graph-RAG retrieval and Kazakh are not implemented (Kazakh is a zero-shot
+experiment only, with no data). This is a learning prototype, not a system for real-world
+decisions.
 
-## Текст для защиты на английском
+## Defense script
 
 Text-to-Logic Causal Engine is a bilingual (English/Russian) NLP prototype. Its core is a set of
 hand-written spaCy rules. They read the grammar of each sentence and find explicit causal
