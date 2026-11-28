@@ -29,31 +29,31 @@ def write_rows(path: Path, rows: list[dict]) -> None:
 def review(path: Path) -> None:
     rows = read_rows(path)
     kept: list[dict] = []
-    print(f"\n{path.relative_to(ROOT)} — {len(rows)} записей")
+    print(f"\n{path.relative_to(ROOT)} — {len(rows)} records")
     for index, row in enumerate(rows, 1):
         print(f"\n[{index}/{len(rows)}] doc_id={row['doc_id']}")
         print(row["text"])
         print(json.dumps({k: row[k] for k in ("cause", "effect", "polarity", "negated", "hedged")},
                          ensure_ascii=False, indent=2))
         while True:
-            choice = input("y принять / n удалить / e исправить / q сохранить и выйти: ").strip().lower()
+            choice = input("y accept / n delete / e edit / q save and quit: ").strip().lower()
             if choice in {"y", "n", "e", "q"}:
                 break
         if choice == "y":
             row["verified"] = True
             kept.append(row)
         elif choice == "e":
-            print("Введите полный JSON записи; Enter оставляет исходную запись.")
+            print("Enter the full record as JSON; an empty line keeps the original record.")
             replacement = input("> ").strip()
             if replacement:
                 try:
                     updated = json.loads(replacement)
                     if not isinstance(updated, dict) or not isinstance(updated.get("text"), str):
-                        raise ValueError("нужен JSON-объект с полем text")
+                        raise ValueError("a JSON object with a text field is required")
                     updated["verified"] = True
                     kept.append(updated)
                 except (json.JSONDecodeError, ValueError) as exc:
-                    print(f"Ошибка: {exc}; исходная запись оставлена.")
+                    print(f"Error: {exc}; the original record is kept.")
                     kept.append(row)
             else:
                 kept.append(row)
@@ -61,7 +61,7 @@ def review(path: Path) -> None:
             kept.extend(rows[index - 1:])
             break
     write_rows(path, kept)
-    print(f"Сохранено {len(kept)} записей.")
+    print(f"Saved {len(kept)} records.")
 
 
 def main() -> None:

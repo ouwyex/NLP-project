@@ -9,3 +9,8 @@ data/raw/
 *.safetensors
 models/*/tokenizer.json
 *.zip
+*.pyc
+.pytest_cache/
+
+# Third-party papers kept locally for reading; not redistributed (see docs/SUBMISSION_STATUS.md)
+/*.pdf
