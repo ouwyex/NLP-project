@@ -174,7 +174,7 @@ Notes:
 - On SemEval, MLP and BiLSTM have practically equal F1 (0.740 and 0.739). MLP is more precise (0.765 vs 0.667), BiLSTM more complete (recall 0.829 vs 0.716).
 - Accuracy is left out of the tables because the positive class is rare (328 of 2717 SemEval test sentences); see `results/confusion/*.json` for the full confusion matrix and not-causal-class F1.
 - On `gold.json` (30 sentences) the rules get F1 = 1.0, but the rules were developed on that file, so this comparison is not fair. The classifiers get F1 0.783 (MLP) and 0.875 (BiLSTM) there.
-- On the held-out `data/test/en_test.jsonl` (87 sentences, a different domain from `gold_test.json`), the rules' pair-level recall is 0.00–0.02 — well short of the project's own recall >= 0.35 target. This is the honest, reported result, not an oversight; see `results/error_analysis_v2.md` and the passport.
+- On the held-out `data/test/en_test.jsonl` (87 sentences, a different domain from `gold_test.json`), the rules' pair-level recall is 0.00–0.02 — well short of the project's recall >= 0.35 / precision >= 0.75 target (that target is recorded for `gold_test`, where the rules meet it at P 0.77 / R 0.61 — but `gold_test` is a dev set). This is the honest, reported result, not an oversight; see `results/error_analysis_v2.md` and the passport.
 - The MLP and BiLSTM classifiers decide whether a sentence contains a causal relation. They do not identify the cause and the effect.
 
 ## What the project can and cannot do

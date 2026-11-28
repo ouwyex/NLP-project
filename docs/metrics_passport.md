@@ -20,28 +20,31 @@ them are CPU-only and make no external API calls.
 | rules | `data/processed/gold.json`, seed-17 slice | 6 sentences | **dev** | same as above | micro | 1.00 | 1.00 | 1.00 | not computed | `python -m src.evaluate` |
 | rules, verbs-only ablation | `data/processed/gold.json` | 30 sentences | **dev** | same as above | micro | 1.00 | 0.83 | 0.91 | not computed | `python -m src.evaluate` |
 
-**Known caveat that must be stated out loud in the defense:** the project's declared target was
-recall >= 0.35 at precision >= 0.75 on `en_test`. The held-out en_test numbers above (R=0.00–0.02)
-do not meet it. This is the honest result, not a rounding issue — see `results/error_analysis_v2.md`
+**Known caveat that must be stated out loud in the defense:** the target recorded in
+`results/extraction_comparison.json` is overlap recall >= 0.35 at precision >= 0.75 on `gold_test`,
+and the rules meet it there (P 0.77, R 0.61). But `gold_test` is a dev set (its error analysis shaped
+the rules); on the held-out `en_test`, the same criterion gives P 0.20, R 0.02 — nowhere near it. This is the honest result, not a rounding issue — see `results/error_analysis_v2.md`
 for why (parser dependence, guarded patterns that intentionally under-generate).
 
 ## Sentence-level causal/non-causal classification
 
 | method | sample | n | split | averaging | P | R | F1 | accuracy | not-causal-class F1 | reproduce |
 |---|---|---|---|---|---|---|---|---|---|---|
-| MLP (trained on synthetic) | SemEval-2010 Task 8 test | 2717 | **held-out** | binary, positive class | 0.77 | 0.72 | 0.74 | 0.94 | 0.97 | `python -m src.evaluate --semeval`, confusion matrix in `results/confusion/mlp_semeval.json` |
-| BiLSTM (trained on synthetic) | SemEval-2010 Task 8 test | 2717 | **held-out** | binary, positive class | 0.67 | 0.83 | 0.74 | 0.93 | 0.96 | same; `results/confusion/bilstm_semeval.json` |
+| MLP (trained on SemEval train) | SemEval-2010 Task 8 test | 2717 | **held-out** | binary, positive class | 0.77 | 0.72 | 0.74 | 0.94 | 0.97 | `python -m src.evaluate --semeval`, confusion matrix in `results/confusion/mlp_semeval.json` |
+| BiLSTM (trained on SemEval train) | SemEval-2010 Task 8 test | 2717 | **held-out** | binary, positive class | 0.67 | 0.83 | 0.74 | 0.93 | 0.96 | same; `results/confusion/bilstm_semeval.json` |
 | rules (as a sentence classifier) | SemEval-2010 Task 8 test | 2717 | **held-out** | binary, positive class | 0.65 | 0.50 | 0.57 | 0.91 | not computed | `python -m src.evaluate --semeval` |
 | MLP (on SemEval test) 95% bootstrap CI | SemEval test | 2717 | held-out | — | — | — | [0.70, 0.78] | — | — | `python -m eval.bootstrap_ci --semeval mlp_semeval` |
 | BiLSTM (on SemEval test) 95% bootstrap CI | SemEval test | 2717 | held-out | — | — | — | [0.70, 0.77] | — | — | `python -m eval.bootstrap_ci --semeval bilstm_semeval` |
-| MLP (trained on synthetic) | `data/processed/gold.json` | 30 | **held-out w.r.t. training** (gold.json is never trained on), but the same file the rules were tuned on | binary | 0.90 | 0.69 | 0.78 | 0.67 | not computed | `python -m src.evaluate --semeval` |
-| BiLSTM (trained on synthetic) | `data/processed/gold.json` | 30 | same caveat | binary | 0.96 | 0.81 | 0.88 | 0.80 | not computed | same |
-| MLP (synthetic-trained) | synthetic.jsonl internal test split | 27 | **dev-ish**: held out from training by the deterministic hash split, but drawn from the same template distribution as training | binary | — | — | 0.88 (causal class) | 0.78 | 0.00 (not-causal class; only a handful of negative examples in this 27-sentence slice) | `python scripts/plot_training_curves.py`, `results/confusion/mlp_synthetic.json` |
+| MLP (trained on SemEval train) | `data/processed/gold.json` | 30 | **held-out w.r.t. training** (gold.json is never trained on), but the same file the rules were tuned on | binary | 0.90 | 0.69 | 0.78 | 0.67 | not computed | `python -m src.evaluate --semeval` |
+| BiLSTM (trained on SemEval train) | `data/processed/gold.json` | 30 | same caveat | binary | 0.96 | 0.81 | 0.88 | 0.80 | not computed | same |
+| MLP (synthetic-trained) | synthetic.jsonl internal test split | 27 | **dev-ish**: held out from training by the deterministic hash split, but drawn from the same template distribution as training | binary | — | — | 0.88 (causal class) | 0.78 | 0.00 (not-causal class: all 6 negative sentences in this slice are predicted causal) | `python scripts/plot_training_curves.py`, `results/confusion/mlp_synthetic.json` |
 
-The `mlp_synthetic` not-causal F1 of 0.00 is a real finding, not a bug: the 27-sentence test slice
-of the template data is dominated by causal examples, so the few non-causal sentences in it are
-all missed. It is a sample-size problem, not evidence the model never predicts "not causal" (the
-SemEval and gold rows above show it does).
+The `mlp_synthetic` not-causal F1 of 0.00 is a real failure, not a sample-size artifact: the
+synthetic-trained MLP (`models/classifier.pt`) labels every sentence of the 27-sentence test slice
+causal (tp 21, fp 6, fn 0, tn 0), and on `gold.json` it also has recall 1.00 at precision 0.87
+(`python -m src.evaluate --table`). It learned that almost everything is causal, which is what 240
+causal vs 60 non-causal template sentences invite. The SemEval rows above are a different checkpoint
+(`classifier_semeval.pt`, trained with class weighting) and say nothing about this one.
 
 ## Span tagger (BiLSTM, token-level BIO tags)
 

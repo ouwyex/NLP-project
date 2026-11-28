@@ -73,14 +73,16 @@ Not implemented yet:
 - `scripts/generate_data.py`: the only module that calls the Anthropic API (data generation, not inference). Supports `--dry-run`, `--limit`, `--budget`.
 - `scripts/plot_training_curves.py`: train-loss/dev-F1 curves (PNG, `results/curves/`) for the MLP classifier, the attention span tagger, and the Kaggle XLM-R+LoRA run; binary confusion matrices and per-class (causal / not-causal) P/R/F1 (JSON, `results/confusion/`) for the SemEval MLP/BiLSTM classifiers and the synthetic-test MLP.
 - `scripts/benchmark_latency.py`: single-sentence, single-threaded CPU latency/throughput (median, p95, sentences/sec) for `rules`, `tagger` (BiLSTM), and `lora` (XLM-R+LoRA via `src.model_tagger`), with hardware/environment recorded alongside; `results/latency.json`.
+- `scripts/make_report.py`: builds `results/SUMMARY.md` from `results/*.json` (extraction method x sample x criterion with bootstrap CIs, attention vs no attention, classifiers with per-class F1, Graph-RAG, NLI, latency); copies numbers without recomputing, and writes "not measured" for any missing result file. Rerun it after changing a result.
+- `results/ERRORS.md`: five reproduced system errors, one per component (extraction, entity matching, polarity, classifier, lexical NLI), each with input, output, expected output, cause and fix.
 - `notebooks/train_colab.ipynb`: training and evaluation on Google Colab.
 - `explore.py`: ad-hoc exploration script at the root, not part of the package.
 - `docs/slides_fixes.md`: slide corrections and future-work list.
 - `docs/lora_rerun_seed.md`: how to rerun `notebooks/train_xlmr_lora.ipynb` on Kaggle with a different seed (`CAUSAL_SEED` env var, now configurable) to get a second data point on run-to-run variance; needs a GPU, so it is a manual step, not something run from this repo.
 
 ### Tests
-- `tests/`: 377 tests (pytest) plus 1 `slow` test deselected by default (`pytest -m slow`, loads the real embedding model). `pytest.ini` sets `pythonpath = .`, `testpaths = tests`, and registers the `slow` marker.
-- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), the per-class confusion-matrix math (`test_plot_training_curves.py`), the latency benchmark helpers (`test_benchmark_latency.py`), end-to-end scenarios text -> answer -> lexical NLI check for en/ru, unsupported language, empty text, uncertain entities, no path, denial, missing tagger checkpoint (`test_end_to_end.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
+- `tests/`: 381 tests (pytest) plus 1 `slow` test deselected by default (`pytest -m slow`, loads the real embedding model). `pytest.ini` sets `pythonpath = .`, `testpaths = tests`, and registers the `slow` marker.
+- Current coverage: pair-matching criteria (`test_evaluate_extraction.py`), every extraction pattern with a positive and a negative example (`test_extract_rules.py`), edge attributes, lexicon, graph merge rules and serialization (`test_edge_attributes.py`), spans, tagger, classifier, extractors, SemEval loading, data generation script, the lexical NLI backend (`test_nli.py`), bootstrap CI (`test_bootstrap_ci.py`), the per-class confusion-matrix math (`test_plot_training_curves.py`), the latency benchmark helpers (`test_benchmark_latency.py`), the report builder (`test_make_report.py`), end-to-end scenarios text -> answer -> lexical NLI check for en/ru, unsupported language, empty text, uncertain entities, no path, denial, missing tagger checkpoint (`test_end_to_end.py`), and the pipeline (end-to-end sentence patterns and multi-hop answers).
 - Gaps: no direct unit tests for `graph.py`, `reasoning.py`, `generate.py`, `extract.py`, `evaluate.py`, `load_semeval.py`, `make_template_data.py`.
 
 ## Data
@@ -113,7 +115,7 @@ Tests (run the full suite after every change):
 python -m pytest
 ```
 
-Expected result: `377 passed, 1 deselected`.
+Expected result: `381 passed, 1 deselected`.
 
 CLI:
 

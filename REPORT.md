@@ -72,9 +72,9 @@ still an open item**, not resolved by this pass.
 
 `data/test/en_test.jsonl` (87 sentences) and `data/test/ru_test.jsonl` (64 sentences) are genuinely
 held-out sets: the rules were never looked at or tuned against them. `en_test` is where the main
-limitation shows: the rules' pair-level recall on it is 0.00-0.02, i.e. the stated target
-(recall >= 0.35 at precision >= 0.75) is not met on a genuinely held-out set, even though the
-numbers on `gold_test.json` look noticeably better (see `docs/metrics_passport.md`).
+limitation shows: the rules' pair-level recall on it is 0.00-0.02, i.e. the target
+(overlap recall >= 0.35 at precision >= 0.75) is not met on a genuinely held-out set. The target
+is recorded for `gold_test.json`, and the rules meet it there (P 0.77, R 0.61), but that set is dev (see `docs/metrics_passport.md`).
 
 `data/entity_pairs.jsonl` (49 pairs, LLM-drafted labels) is used only to tune the entity-merge
 thresholds (`data/entity_thresholds.json`); this is an in-sample tuning with no separate held-out
@@ -185,7 +185,7 @@ match plus embedding-based merging); `src/inference.py` — a signed, confidence
 over chains with counter-evidence and conflict/cycle warnings; an offline lexical NLI check
 (`src/nli.py`); template answers; a CLI demo; evaluation, ablations and bootstrap confidence
 intervals; training curves and confusion matrices; CPU latency/throughput benchmarks; error
-analysis (rules and taggers separately); data generation via the API; 377 tests; Colab and Kaggle
+analysis (rules and taggers separately); data generation via the API; 381 tests; Colab and Kaggle
 notebooks.
 
 **Not implemented:** Graph-RAG retrieval over the graph; model-based NLI verification (only a
