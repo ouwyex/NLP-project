@@ -16,7 +16,7 @@ statistics are in `results/error_analysis_v2.md` (rules on `gold_test.json`) and
 - **Cause:** the rules fire only on an explicit marker (`cause`, `lead to`, `because of`, ...).
   en_test is narrative text where causality is carried by an absolute clause ("With X, Y"), by a
   lexical verb with its own meaning ("stripped", "cut"), or by a conditional. `cut` is deliberately
-  not extracted (see CLAUDE.md "Known limitations"). This is why pair-level recall on en_test is
+  not extracted by the current rules. This is why pair-level recall on en_test is
   0.02 (overlap) against 0.61 on gold_test, whose sentences were written around explicit markers.
 - **Fix later:** a trained extractor on real causal text (CNC V2 is the closest available corpus);
   adding more marker rules would only move the problem, and tuning rules on en_test would destroy it

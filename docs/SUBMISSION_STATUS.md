@@ -8,7 +8,7 @@ GPU, or a decision only the author can make; they were not worked around. Number
 
 - `python -m pytest`: 385 passed, 1 deselected. `python -m pytest -m slow`: 1 passed. A clean
   checkout without the git-ignored checkpoints (`models/*.pt`) passes the same 385 tests.
-- The CPU commands in README.md, REPORT.md and CLAUDE.md were run from a clean checkout with the
+- The documented CPU commands were run from a clean checkout with the
   local checkpoints copied in: the five pipeline demos, `src.evaluate` (all modes),
   `eval.evaluate_extraction`, `eval.bootstrap_ci`, `make_template_data`, `train_tagger`,
   `classifier` (all three), `generate_data --dry-run`, `tune_entity_thresholds`, `make_report`,
@@ -40,15 +40,15 @@ GPU, or a decision only the author can make; they were not worked around. Number
 
 | item | status | reason |
 |---|---|---|
-| Graph-RAG retrieval | open | Not implemented; the goal stated in CLAUDE.md. |
+| Graph-RAG retrieval | open | Not implemented in this project. |
 | Model-based NLI verification | open | Only the lexical overlap check `src/nli.py` exists, with no labeled evaluation set. |
 | Held-out English extraction recall | open | Rules on `en_test.jsonl` (87 sentences, held out): pair recall 0.00 (strict) and 0.02 (overlap). The target (overlap recall >= 0.35 at precision >= 0.75) is met only on the dev set `gold_test.json`. |
 | Russian | open | Marker rules only: no tagger, no hybrid mode, no Russian answer templates. Numbers exist only for the 64-sentence `ru_test.jsonl`. |
 | Kazakh | open | Zero-shot experiment only; no data, by design. |
-| Answer wording | open | `generate.answer` states hedged edges as certain and does not mention denied relations (CLAUDE.md, Known limitations). |
+| Answer wording | open | `generate.answer` states hedged edges as certain and does not mention denied relations. |
 | LLM-generated training data | open | `scripts/generate_data.py` produced no valid batches; all training data is template-based (300 sentences), and the BiLSTM tagger overfits to it (dev span F1 0.99–1.00 vs held-out overlap F1 0.09–0.28 on `gold_test.json`). |
 | Bootstrap resample count | open | The committed CIs use 1000 resamples, while the script default is 2000. This is documented; regenerating with 2000 would move some interval ends by about 0.01. |
 | Latency | open | Hardware-dependent. An audit rerun on the same machine differed by 10-20% from `results/latency.json`. |
-| Test gaps | open | No dedicated test files for `reasoning.py`, `generate.py`, `scripts/make_template_data.py` or `scripts/review_test_data.py` (CLAUDE.md, Tests). |
+| Test gaps | open | No dedicated test files for `reasoning.py`, `generate.py`, `scripts/make_template_data.py` or `scripts/review_test_data.py`. |
 | `results/extraction_comparison_old_model.json` | open | Earlier version of the LoRA comparison, cited nowhere; kept for history. |
 | PEFT version | open | The adapter was saved with PEFT 0.22.0; the pinned 0.21.3 loads it with an `astra_config` warning. |

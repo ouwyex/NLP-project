@@ -15,7 +15,7 @@ between the question's entities, and answers with a signed, confidence-weighted 
 best chain. This is a relation-extraction task with a logical-inference component (polarity +
 inference), using spaCy tokenization, lemmatization and dependency parsing (`en_core_web_sm` /
 `ru_core_news_sm`). The graph and the inference over it are the storage and logic of the NLP
-result, not a goal in themselves. The full target pipeline (`CLAUDE.md`, Goal section) is
+result, not a goal in themselves. The intended pipeline is
 extraction → graph → inference with polarity → Graph-RAG → NLI verification; of that, Graph-RAG
 retrieval and model-based NLI are not implemented (there is only an offline lexical check,
 `src/nli.py`). Kazakh is a zero-shot experiment with no data, not a supported language.
@@ -87,8 +87,7 @@ connective handling and is compared against the full rule set.
 
 **Training data.** The BiLSTM tagger and the synthetic MLP are trained only on the 300 template
 sentences of `data/processed/synthetic.jsonl` (`scripts/make_template_data.py`). An optional LLM
-generator, `scripts/generate_data.py` (the only module that calls the Anthropic API; data
-generation, never inference), was designed to ask `claude-haiku-5-5` for batches of 20 sentences
+generator, `scripts/generate_data.py`, was designed to produce batches of 20 sentences
 (16 causal, 4 non-causal) with verbatim cause/effect/marker checks and `gold.json` texts excluded,
 but its batches were not valid (see "Concrete figures at submission time" below), so no
 LLM-generated data is used. The synthetic data is not a corpus of natural text, so quality on it
@@ -215,7 +214,7 @@ annotator for `gold_test.json`; multiple seeds for the LoRA tagger (a single run
 
 **Concrete figures at submission time.** The synthetic set `synthetic.jsonl` (300 sentences, 240
 causal and 60 negative) is built from templates (`scripts/make_template_data.py`, field
-`"source": "template"`). Generation via Claude did not produce valid batches: the response was
+`"source": "template"`). The attempted LLM generation did not produce valid batches: the response was
 truncated by `max_tokens` (no log of that run is kept in the repository; `data/raw/cache.jsonl` is empty), so LLM-generated data was not used in training.
 The template data is simpler than real text and gives inflated numbers on the synthetic test set.
 

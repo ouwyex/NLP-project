@@ -3,9 +3,8 @@
 A bilingual (English/Russian) NLP prototype — hand-written rules plus small trained PyTorch
 models — that extracts cause-and-effect statements from text, builds a directed graph of them
 with polarity and negation/hedging, and answers a question with a signed, evidence-cited chain of
-reasoning. Graph-RAG retrieval and model-based NLI verification of the answer are the two pieces
-of the original design goal (see `CLAUDE.md`) that are **not** implemented; everything else below
-is.
+reasoning. Graph-RAG retrieval and model-based NLI verification of the answer are not implemented;
+the rest of this README describes the implemented system and its limitations.
 
 The system has three interchangeable extraction modes for English: `rules` (hand-written spaCy
 rules, the baseline), `model` or `tagger` (a BiLSTM with our own multi-head self-attention,
@@ -22,8 +21,7 @@ trained NLI model). Two sentence-level classifiers with learned embeddings, an M
 are trained on the public SemEval-2010 Task 8 data (binary: Cause-Effect or not,
 `scripts/load_semeval.py`). They answer "does this sentence state a causal relation?" and do not
 produce cause/effect pairs, so they do not feed the graph. No API is used at inference time; see
-[docs/metrics_passport.md](docs/metrics_passport.md) for every reported number and
-[CLAUDE.md](CLAUDE.md) for the full module-by-module map.
+[docs/metrics_passport.md](docs/metrics_passport.md) for every reported number.
 
 ## How it works
 
@@ -73,7 +71,7 @@ What needs more than a CPU and the cloned repository:
 | `--extractor tagger`/`hybrid`, `python -m src.evaluate --table`/`--semeval`/`--gold-test`, bootstrap on classifiers | local checkpoints `models/*.pt` (git-ignored): create them with the training commands below |
 | LoRA tagger (`src/model_tagger.py`, `eval/compare_extraction.py`, `lora` in `scripts/benchmark_latency.py`) | the adapter weights `models/xlmr_cause_effect_lora/adapter_model.safetensors` and `tokenizer.json` (git-ignored, from the Kaggle run) plus a one-time `xlm-roberta-base` download |
 | `notebooks/train_xlmr_lora.ipynb` | a Kaggle GPU (T4/P100) |
-| `python scripts\generate_data.py` (without `--dry-run`) | `ANTHROPIC_API_KEY`; never used at inference time |
+| `python scripts\generate_data.py` (without `--dry-run`) | API key for optional LLM data generation; never used at inference time |
 
 The default parser is `en_core_web_sm`. To use a different installed spaCy model, set `CAUSAL_ENGINE_SPACY_MODEL` to its name.
 
@@ -120,7 +118,7 @@ python -m src.classifier --semeval                                    # models\c
 python -m src.classifier --semeval --bilstm                           # models\bilstm_semeval.pt (BiLSTM)
 ```
 
-Optional LLM data (needs `ANTHROPIC_API_KEY` in your own terminal): `python scripts\generate_data.py --limit 1`. It writes `data/processed/synthetic_llm.jsonl` and does not touch the template data.
+Optional LLM data (requires an API key in your own terminal): `python scripts\generate_data.py --limit 1`. It writes `data/processed/synthetic_llm.jsonl` and does not touch the template data.
 
 Training also runs in Google Colab: see `notebooks/train_colab.ipynb`. The XLM-R + LoRA token
 tagger (`models/xlmr_cause_effect_lora/`, an experimental extractor trained on English data — the
@@ -275,8 +273,7 @@ makes no API calls.
 
 ## Project structure
 
-See [CLAUDE.md](CLAUDE.md) for the full module-by-module map (what each file does, its guards and
-known gaps); this is a short orientation list.
+The list below is a short orientation to the project structure.
 
 ```text
 src/preprocess.py     Load spaCy (en/ru) and parse text

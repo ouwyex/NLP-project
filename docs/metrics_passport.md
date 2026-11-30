@@ -2,8 +2,8 @@
 
 Every number reported for this project, with its sample, matching criterion, averaging, and
 whether the sample is a **dev** fixture (used while developing the rules/thresholds/model
-selection) or a **held-out** set the code under test never saw. This follows CLAUDE.md working
-rule 4 ("never inflate metrics"). Regenerate with the commands in the "reproduce" column; all of
+selection) or a **held-out** set the code under test never saw. This follows the project rule to
+report metrics without inflating them. Regenerate with the commands in the "reproduce" column; all of
 them are CPU-only and make no external API calls. Numbers that a command only prints (no result
 file) are kept as console output in `results/cli_evaluate_output.txt`.
 
@@ -125,9 +125,9 @@ medians: expect differences of 10-20% between runs. The committed file is the on
 - No calibrated confidence: `src/inference.py`'s confidence (hedge discount, decay per hop) is a
   heuristic weight, not a probability fit to any data.
 - No NLI accuracy number: `src/nli.py` is a lexical heuristic with no labeled evaluation set of its
-  own (see CLAUDE.md "Current status").
+  own.
 - No Graph-RAG retrieval metric (MRR / Hit@k): out of scope for this pass — a question set would
-  need human-verified gold chains before reporting a number, per CLAUDE.md working rule 4.
+  need human-verified gold chains before reporting a number.
 - No GPU latency number for the LoRA tagger: it was only benchmarked on CPU here; Kaggle training
   throughput (`train_runtime`, `train_samples_per_second`) is in
   `models/xlmr_cause_effect_lora/training_history.json` but that is training throughput, not
